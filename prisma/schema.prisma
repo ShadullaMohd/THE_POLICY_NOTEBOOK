@@ -1,0 +1,293 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ─── User & Author ─────────────────────────────────────────
+
+enum UserRole {
+  ADMIN
+  EDITOR
+  AUTHOR
+  CONTRIBUTOR
+  READER
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  passwordHash  String
+  displayName   String?
+  role          UserRole  @default(CONTRIBUTOR)
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  author        Author?
+  reviews       EditorialReview[]
+  likes         ArticleLike[]
+  comments      ArticleComment[]
+
+  @@map("users")
+}
+
+model Author {
+  id            String    @id @default(uuid())
+  userId        String    @unique
+  name          String
+  slug          String    @unique
+  bio           String?   @db.Text
+  shortBio      String?
+  avatarUrl     String?
+  designation   String?
+  twitter       String?
+  linkedin      String?
+  website       String?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  articles      Article[]
+
+  @@map("authors")
+}
+
+// ─── Article & Content ──────────────────────────────────────
+
+enum ArticleStatus {
+  DRAFT
+  UNDER_REVIEW
+  APPROVED
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ArticleFormat {
+  NEWS
+  ANALYSIS
+  EXPLAINER
+  RESEARCH
+  OPINION
+}
+
+model Article {
+  id                 String          @id @default(uuid())
+  title              String
+  subtitle           String?
+  slug               String          @unique
+  content            String          @db.Text
+  excerpt            String?         @db.Text
+  featuredImage      String?
+  imageCaption       String?
+  authorId           String
+  categoryId         String
+  format             ArticleFormat   @default(NEWS)
+  status             ArticleStatus   @default(DRAFT)
+
+  // Research fields
+  abstract           String?         @db.Text
+  researchQuestion   String?         @db.Text
+  methodology        String?         @db.Text
+  policyImplications String?         @db.Text
+
+  // SEO
+  seoTitle           String?
+  seoDescription     String?
+  canonicalUrl       String?
+
+  // Reading
+  readingTime        Int?
+  wordCount          Int?
+
+  // Tracking
+  viewCount          Int             @default(0)
+  isFeatured         Boolean         @default(false)
+  isTrending         Boolean         @default(false)
+
+  // Timestamps
+  publishedAt        DateTime?
+  scheduledAt        DateTime?
+  lastEditedAt       DateTime?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  // Relations
+  author             Author          @relation(fields: [authorId], references: [id])
+  category           Category        @relation(fields: [categoryId], references: [id])
+  tags               ArticleTag[]
+  references         ArticleReference[]
+  images             ArticleImage[]
+  reviews            EditorialReview[]
+  likes              ArticleLike[]
+  comments           ArticleComment[]
+
+  @@index([status, publishedAt(sort: Desc)])
+  @@index([categoryId])
+  @@index([authorId])
+  @@index([isFeatured])
+  @@index([isTrending])
+  @@map("articles")
+}
+
+model Category {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  color       String?
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  articles    Article[]
+
+  @@map("categories")
+}
+
+model Tag {
+  id          String       @id @default(uuid())
+  name        String       @unique
+  slug        String       @unique
+  createdAt   DateTime     @default(now())
+
+  articles    ArticleTag[]
+
+  @@map("tags")
+}
+
+model ArticleTag {
+  articleId   String
+  tagId       String
+
+  article     Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  tag         Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, tagId])
+  @@map("article_tags")
+}
+
+model ArticleReference {
+  id          String   @id @default(uuid())
+  articleId   String
+  title       String
+  url         String?
+  source      String?
+  accessedAt  DateTime?
+  sortOrder   Int      @default(0)
+
+  article     Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@map("article_references")
+}
+
+model ArticleImage {
+  id          String   @id @default(uuid())
+  articleId   String
+  url         String
+  caption     String?
+  altText     String?
+  credit      String?
+  sortOrder   Int      @default(0)
+
+  article     Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@map("article_images")
+}
+
+// ─── Editorial Workflow ─────────────────────────────────────
+
+model EditorialReview {
+  id          String   @id @default(uuid())
+  articleId   String
+  reviewerId  String
+  status      String
+  comments    String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  article     Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  reviewer    User     @relation(fields: [reviewerId], references: [id])
+
+  @@map("editorial_reviews")
+}
+
+// ─── Reader Engagement (Likes & Comments) ──────────────────
+
+model ArticleLike {
+  id          String   @id @default(uuid())
+  articleId   String
+  userId      String
+  createdAt   DateTime @default(now())
+
+  article     Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([articleId, userId])
+  @@index([articleId])
+  @@map("article_likes")
+}
+
+model ArticleComment {
+  id          String   @id @default(uuid())
+  articleId   String
+  userId      String
+  content     String   @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  article     Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([articleId, createdAt(sort: Desc)])
+  @@map("article_comments")
+}
+
+// ─── Newsletter ─────────────────────────────────────────────
+
+model NewsletterSubscriber {
+  id               String    @id @default(uuid())
+  email            String    @unique
+  isActive         Boolean   @default(true)
+  subscribedAt     DateTime  @default(now())
+  unsubscribedAt   DateTime?
+  unsubscribeToken String    @unique @default(uuid())
+
+  @@map("newsletter_subscribers")
+}
+
+// ─── Media Assets ───────────────────────────────────────────
+
+model MediaAsset {
+  id           String   @id @default(uuid())
+  filename     String
+  originalName String
+  mimeType     String
+  size         Int
+  url          String
+  altText      String?
+  uploadedBy   String?
+  createdAt    DateTime @default(now())
+
+  @@map("media_assets")
+}
+
+// ─── Audit Log ──────────────────────────────────────────────
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  userId      String?
+  action      String
+  entityType  String
+  entityId    String
+  details     String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}

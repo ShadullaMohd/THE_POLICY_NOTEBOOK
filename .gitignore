@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Next.js build & types
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Local runtime uploads (keep folder tracked, ignore uploaded files)
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Local backups & Vercel CLI state
+backups/
+.vercel
