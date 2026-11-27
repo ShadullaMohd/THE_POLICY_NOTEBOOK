@@ -6,9 +6,9 @@ export function AuthorCard({ author }: { author: Author }) {
   return (
     <section
       aria-label="About the author"
-      className="my-12 bg-white border border-charcoal-200 p-6 sm:p-8"
+      className="my-8 sm:my-12 bg-white border border-charcoal-200 p-5 sm:p-8"
     >
-      <div className="flex flex-col sm:flex-row gap-6 items-start">
+      <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 items-start">
         {author.avatarUrl ? (
           <img
             src={author.avatarUrl}

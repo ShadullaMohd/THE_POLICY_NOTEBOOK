@@ -61,10 +61,10 @@ export function ArticleCard({
 
   if (size === 'compact') {
     return (
-      <article className="editorial-card p-4 flex gap-4 group">
+      <article className="editorial-card p-3.5 sm:p-4 flex gap-3 sm:gap-4 group">
         <Link
           href={`/article/${article.slug}`}
-          className="w-24 h-24 sm:w-28 sm:h-24 flex-shrink-0 overflow-hidden bg-charcoal-50"
+          className="w-20 h-20 sm:w-28 sm:h-24 flex-shrink-0 overflow-hidden bg-charcoal-50"
         >
           <EditorialImage
             src={article.featuredImage}
@@ -89,7 +89,7 @@ export function ArticleCard({
               </h3>
             </Link>
           </div>
-          <div className="mt-2 flex items-center gap-2 text-xs text-charcoal-400">
+          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-charcoal-400">
             <Link href={`/author/${article.author.slug}`} className="hover:text-navy-500 font-medium">
               {article.author.name}
             </Link>
@@ -119,9 +119,9 @@ export function ArticleCard({
           className="w-full h-full group-hover:scale-[1.02] transition-transform duration-300"
         />
       </Link>
-      <div className={`flex-1 flex flex-col justify-between ${isLarge ? 'p-6 sm:p-7' : 'p-5'}`}>
+      <div className={`flex-1 flex flex-col justify-between ${isLarge ? 'p-5 sm:p-7' : 'p-4 sm:p-5'}`}>
         <div>
-          <div className="flex flex-wrap items-center gap-2 mb-3">
+          <div className="flex flex-wrap items-center gap-2 mb-2.5 sm:mb-3">
             <FormatBadge format={article.format} variant="subtle" />
             <Link
               href={`/category/${article.category.slug}`}
@@ -134,7 +134,7 @@ export function ArticleCard({
           <Link href={`/article/${article.slug}`}>
             <h3
               className={`editorial-card-title font-serif font-bold text-charcoal-700 leading-snug ${
-                isLarge ? 'text-2xl sm:text-3xl mb-3' : 'text-xl mb-2.5'
+                isLarge ? 'text-xl sm:text-3xl mb-2.5 sm:mb-3' : 'text-lg sm:text-xl mb-2'
               }`}
             >
               {article.title}
@@ -144,7 +144,7 @@ export function ArticleCard({
           {showExcerpt && (article.excerpt || article.subtitle) && (
             <p
               className={`text-charcoal-400 leading-relaxed ${
-                isLarge ? 'text-base line-clamp-3 mb-5' : 'text-sm line-clamp-3 mb-4'
+                isLarge ? 'text-sm sm:text-base line-clamp-3 mb-4 sm:mb-5' : 'text-sm line-clamp-3 mb-4'
               }`}
             >
               {article.excerpt || article.subtitle}
@@ -152,23 +152,23 @@ export function ArticleCard({
           )}
         </div>
 
-        <div className="pt-3 border-t border-charcoal-100 flex items-center justify-between text-xs text-charcoal-400">
-          <div className="flex items-center gap-2">
+        <div className="pt-3 border-t border-charcoal-100 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs text-charcoal-400">
+          <div className="flex items-center gap-2 min-w-0">
             {article.author.avatarUrl && (
               <img
                 src={article.author.avatarUrl}
                 alt={article.author.name}
-                className="w-6 h-6 rounded-full object-cover border border-charcoal-200"
+                className="w-6 h-6 rounded-full object-cover border border-charcoal-200 shrink-0"
               />
             )}
             <Link
               href={`/author/${article.author.slug}`}
-              className="font-medium text-charcoal-600 hover:text-navy-500"
+              className="font-medium text-charcoal-600 hover:text-navy-500 truncate"
             >
               {article.author.name}
             </Link>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {dateLabel && <span>{dateLabel}</span>}
             {article.readingTime && (
               <>

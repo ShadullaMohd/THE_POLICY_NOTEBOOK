@@ -3,6 +3,8 @@ import { z } from 'zod';
 import prisma from '@/lib/prisma';
 import { getAuthUserFromRequest, hasCmsRole } from '@/lib/auth';
 import { generateSlug, sanitizePlainText } from '@/lib/helpers';
+import { queryTags } from '@/lib/queries';
+import { invalidateContentCache } from '@/lib/cache';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,12 +13,10 @@ const tagSchema = z.object({
   slug: z.string().min(2).max(60).optional(),
 });
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const tags = await prisma.tag.findMany({
-      orderBy: { name: 'asc' },
-      include: { _count: { select: { articles: true } } },
-    });
+    const onlyPublished = req.nextUrl.searchParams.get('onlyPublished') === 'true';
+    const tags = await queryTags(onlyPublished);
     return NextResponse.json({ success: true, data: tags });
   } catch (err) {
     console.error('List tags error:', err);
@@ -51,6 +51,7 @@ export async function POST(req: NextRequest) {
     }
 
     const tag = await prisma.tag.create({ data: { name, slug } });
+    invalidateContentCache(['/search']);
     return NextResponse.json({ success: true, data: tag }, { status: 201 });
   } catch (err) {
     console.error('Create tag error:', err);

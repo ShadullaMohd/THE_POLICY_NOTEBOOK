@@ -8,6 +8,7 @@ import { ShieldCheck, ArrowRight } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { apiGet, ApiError } from '@/lib/api';
 import { PolicyNotebookIcon } from '@/components/ui/BrandIcon';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -15,6 +16,7 @@ export default function AdminLoginPage() {
 
   const [checkingSetup, setCheckingSetup] = useState(true);
   const [needsSetup, setNeedsSetup] = useState(false);
+  const [designatedAdminEmail, setDesignatedAdminEmail] = useState('');
 
   const [name, setName] = useState('');
   const [designation, setDesignation] = useState('Founding Editor');
@@ -31,8 +33,16 @@ export default function AdminLoginPage() {
   }, [isAuthenticated, user, features.multiRoleWorkflow, router]);
 
   useEffect(() => {
-    apiGet<{ needsSetup: boolean }>('/api/auth/setup-status')
-      .then((res) => setNeedsSetup(res.needsSetup))
+    apiGet<{ needsSetup: boolean; designatedAdminEmail?: string }>('/api/auth/setup-status', {
+      fresh: true,
+    })
+      .then((res) => {
+        setNeedsSetup(res.needsSetup);
+        if (res.needsSetup && res.designatedAdminEmail) {
+          setDesignatedAdminEmail(res.designatedAdminEmail);
+          setEmail(res.designatedAdminEmail);
+        }
+      })
       .catch(() => setNeedsSetup(false))
       .finally(() => setCheckingSetup(false));
   }, []);
@@ -84,11 +94,11 @@ export default function AdminLoginPage() {
             The Policy Notebook
           </p>
           <h1 className="font-serif text-2xl font-bold text-charcoal-700 mt-1">
-            {needsSetup ? 'Initialize Founding Editor' : 'Editorial Studio Sign In'}
+            {needsSetup ? 'Set Admin Password' : 'Editorial Studio Sign In'}
           </h1>
           <p className="text-xs text-charcoal-400 mt-1">
             {needsSetup
-              ? 'No administrator exists yet. Create your primary publisher account.'
+              ? `Create the password for your Admin account (${designatedAdminEmail || 'Admin'}).`
               : features.multiRoleWorkflow
                 ? '4-Role Newsroom Mode (Admin, Editor, Author, Contributor)'
                 : 'Solo Publisher Mode (Administrator Access)'}
@@ -113,8 +123,8 @@ export default function AdminLoginPage() {
                     minLength={2}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Dr. Aarav Sengupta"
-                    className="w-full px-3.5 py-2.5 border border-charcoal-200 text-sm focus:outline-none focus:border-navy-500"
+                    placeholder="Your full name"
+                    className="w-full px-3.5 py-2.5 border border-charcoal-200 text-base sm:text-sm focus:outline-none focus:border-navy-500"
                   />
                 </div>
                 <div>
@@ -126,38 +136,46 @@ export default function AdminLoginPage() {
                     value={designation}
                     onChange={(e) => setDesignation(e.target.value)}
                     placeholder="Founding Editor"
-                    className="w-full px-3.5 py-2.5 border border-charcoal-200 text-sm focus:outline-none focus:border-navy-500"
+                    className="w-full px-3.5 py-2.5 border border-charcoal-200 text-base sm:text-sm focus:outline-none focus:border-navy-500"
                   />
                 </div>
               </>
             )}
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-charcoal-500 mb-1.5">
-                Editorial Email *
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-charcoal-500">
+                  Editorial Email *
+                </label>
+                {needsSetup && designatedAdminEmail && (
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-navy-600 bg-navy-50 px-1.5 py-0.5 border border-navy-100">
+                    Designated Admin
+                  </span>
+                )}
+              </div>
               <input
                 type="email"
                 required
+                readOnly={needsSetup && Boolean(designatedAdminEmail)}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@thepolicynotebook.in"
-                className="w-full px-3.5 py-2.5 border border-charcoal-200 text-sm focus:outline-none focus:border-navy-500"
+                placeholder="editor@domain.com"
+                className={`w-full px-3.5 py-2.5 border border-charcoal-200 text-base sm:text-sm focus:outline-none focus:border-navy-500 ${needsSetup && designatedAdminEmail ? 'bg-cream-100 text-charcoal-600 cursor-not-allowed' : ''
+                  }`}
               />
             </div>
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-charcoal-500 mb-1.5">
-                Password *
+                {needsSetup ? 'Choose Password (min 8 chars) *' : 'Password *'}
               </label>
-              <input
-                type="password"
+              <PasswordInput
                 required
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
-                className="w-full px-3.5 py-2.5 border border-charcoal-200 text-sm focus:outline-none focus:border-navy-500"
+                placeholder="Enter password (min 8 characters)"
+                className="w-full px-3.5 py-2.5 border border-charcoal-200 text-base sm:text-sm focus:outline-none focus:border-navy-500"
               />
             </div>
 
@@ -170,7 +188,7 @@ export default function AdminLoginPage() {
               {submitting
                 ? 'Authenticating...'
                 : needsSetup
-                  ? 'Create Admin & Enter Studio'
+                  ? 'Save Password & Enter Studio'
                   : 'Sign In to Editorial Studio'}
             </button>
           </form>

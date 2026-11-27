@@ -10,12 +10,11 @@ import { extractHeadingsFromHtml } from '@/lib/helpers';
 import { AuthorCard } from '@/components/article/AuthorCard';
 import { ArticleEngagementSection } from '@/components/article/ArticleEngagement';
 import { RelatedArticles } from '@/components/article/RelatedArticles';
+import { ReadingProgressBar } from '@/components/article/ReadingProgressBar';
 import { NewsletterCTA } from '@/components/home/NewsletterCTA';
 import { EditorialImage } from '@/components/ui/EditorialImage';
 import { getAuthUserFromRequest } from '@/lib/auth';
 import { queryArticleBySlug, queryRelatedArticles } from '@/lib/queries';
-
-export const dynamic = 'force-dynamic';
 
 function getSiteUrl(): string {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '');
@@ -72,15 +71,21 @@ export default async function ArticlePage({
     notFound();
   }
 
-  const [relatedArticles] = await Promise.all([queryRelatedArticles(slug)]);
+  const [relatedArticles] = await Promise.all([
+    queryRelatedArticles(slug, {
+      id: article.id,
+      categoryId: article.categoryId || article.category.id,
+      tagIds: article.tags.map((t) => t.tag.id),
+    }),
+  ]);
   const headings = extractHeadingsFromHtml(article.content || '');
   const siteUrl = getSiteUrl();
 
   const hasResearchNotes = Boolean(
     article.abstract ||
-      article.researchQuestion ||
-      article.methodology ||
-      article.policyImplications
+    article.researchQuestion ||
+    article.methodology ||
+    article.policyImplications
   );
 
   const jsonLd = {
@@ -106,6 +111,7 @@ export default async function ArticlePage({
 
   return (
     <Layout>
+      <ReadingProgressBar />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -134,6 +140,7 @@ export default async function ArticlePage({
                 <EditorialImage
                   src={article.featuredImage}
                   alt={article.title}
+                  priority
                   className="w-full max-h-[540px] object-cover"
                 />
               </div>
@@ -222,13 +229,13 @@ export default async function ArticlePage({
                 {article.references && article.references.length > 0 && (
                   <section
                     aria-label="Citations and References"
-                    className="mt-10 bg-white border border-charcoal-200 p-6"
+                    className="mt-8 sm:mt-10 bg-white border border-charcoal-200 p-4 sm:p-6"
                   >
                     <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-navy-500 mb-4">
-                      <BookOpen className="w-4 h-4" />
+                      <BookOpen className="w-4 h-4 shrink-0" />
                       <span>Notes, Data Sources &amp; References</span>
                     </div>
-                    <ol className="space-y-3 list-decimal list-inside text-sm text-charcoal-600">
+                    <ol className="space-y-3 list-decimal list-inside text-sm text-charcoal-600 break-words">
                       {article.references.map((ref, idx) => (
                         <li key={ref.id || idx} className="leading-relaxed">
                           <span className="font-medium text-charcoal-700">{ref.title}</span>
@@ -238,9 +245,9 @@ export default async function ArticlePage({
                               href={ref.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-navy-500 hover:text-burgundy-500 ml-2 text-xs font-medium"
+                              className="inline-flex items-center gap-1 text-navy-500 hover:text-burgundy-500 ml-2 text-xs font-medium break-all"
                             >
-                              Source <ExternalLink className="w-3 h-3" />
+                              Source <ExternalLink className="w-3 h-3 shrink-0" />
                             </a>
                           )}
                         </li>
@@ -255,9 +262,9 @@ export default async function ArticlePage({
                   <ArticleEngagementSection slug={article.slug} />
                 )}
 
-                <div className="mt-8 pt-6 border-t border-charcoal-200 flex items-center justify-between text-xs text-charcoal-400">
+                <div className="mt-8 pt-6 border-t border-charcoal-200 flex flex-wrap items-center justify-between gap-3 text-xs text-charcoal-400">
                   <span className="inline-flex items-center gap-1.5">
-                    <FileText className="w-3.5 h-3.5" />
+                    <FileText className="w-3.5 h-3.5 shrink-0" />
                     Published in{' '}
                     <Link
                       href={`/category/${article.category.slug}`}

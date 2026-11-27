@@ -13,6 +13,17 @@ export interface AuthUser {
   authorId?: string | null;
 }
 
+const AUTH_CACHE_TTL_MS = 15_000;
+const authUserCache = new Map<string, { user: AuthUser | null; expiresAt: number }>();
+
+export function invalidateAuthUserCache(userId?: string): void {
+  if (userId) {
+    authUserCache.delete(userId);
+  } else {
+    authUserCache.clear();
+  }
+}
+
 function getJwtSecret(): string {
   const secret = process.env.JWT_SECRET;
   if (!secret) {
@@ -92,20 +103,31 @@ export async function getAuthUserFromRequest(req?: NextRequest): Promise<AuthUse
     if (!token) return null;
 
     const decoded = jwt.verify(token, getJwtSecret()) as AuthUser;
+    const now = Date.now();
+    const cached = authUserCache.get(decoded.id);
+    if (cached && cached.expiresAt > now) {
+      return cached.user;
+    }
+
     const user = await prisma.user.findUnique({
       where: { id: decoded.id },
       include: { author: { select: { id: true } } },
     });
 
-    if (!user || !user.isActive) return null;
+    if (!user || !user.isActive) {
+      authUserCache.set(decoded.id, { user: null, expiresAt: now + AUTH_CACHE_TTL_MS });
+      return null;
+    }
 
-    return {
+    const authUser: AuthUser = {
       id: user.id,
       email: user.email,
       displayName: user.displayName,
       role: user.role,
       authorId: user.author?.id ?? null,
     };
+    authUserCache.set(decoded.id, { user: authUser, expiresAt: now + AUTH_CACHE_TTL_MS });
+    return authUser;
   } catch {
     return null;
   }

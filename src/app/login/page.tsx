@@ -8,6 +8,7 @@ import { LogIn, ArrowRight } from 'lucide-react';
 import { Layout } from '@/components/layout/Layout';
 import { useAuth } from '@/context/AuthContext';
 import { ApiError } from '@/lib/api';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 
 function ReaderLoginForm() {
   const router = useRouter();
@@ -75,8 +76,8 @@ function ReaderLoginForm() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="reader@thepolicynotebook.in"
-            className="w-full px-3.5 py-2.5 border border-charcoal-200 text-sm focus:outline-none focus:border-navy-500"
+            placeholder="you@domain.com"
+            className="w-full px-3.5 py-2.5 border border-charcoal-200 text-base sm:text-sm focus:outline-none focus:border-navy-500"
           />
         </div>
 
@@ -84,20 +85,19 @@ function ReaderLoginForm() {
           <label className="block text-xs font-bold uppercase tracking-wider text-charcoal-500 mb-1.5">
             Password
           </label>
-          <input
-            type="password"
+          <PasswordInput
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Enter your password"
-            className="w-full px-3.5 py-2.5 border border-charcoal-200 text-sm focus:outline-none focus:border-navy-500"
+            className="w-full px-3.5 py-2.5 border border-charcoal-200 text-base sm:text-sm focus:outline-none focus:border-navy-500"
           />
         </div>
 
         <button
           type="submit"
           disabled={submitting}
-          className="w-full btn-primary py-2.5 text-center"
+          className="w-full btn-primary py-3 sm:py-2.5 text-center"
         >
           {submitting ? 'Signing In...' : 'Sign In'}
         </button>

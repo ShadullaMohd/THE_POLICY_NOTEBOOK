@@ -8,9 +8,16 @@ interface EditorialImageProps {
   alt: string;
   className?: string;
   aspect?: string;
+  priority?: boolean;
 }
 
-export function EditorialImage({ src, alt, className = '', aspect = '' }: EditorialImageProps) {
+export function EditorialImage({
+  src,
+  alt,
+  className = '',
+  aspect = '',
+  priority = false,
+}: EditorialImageProps) {
   const [failed, setFailed] = useState(false);
 
   if (!src || failed) {
@@ -31,7 +38,9 @@ export function EditorialImage({ src, alt, className = '', aspect = '' }: Editor
     <img
       src={src}
       alt={alt}
-      loading="lazy"
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchPriority={priority ? 'high' : 'auto'}
       onError={() => setFailed(true)}
       className={`object-cover ${aspect} ${className}`}
     />

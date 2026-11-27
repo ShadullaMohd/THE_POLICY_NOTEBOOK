@@ -3,13 +3,17 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Plus, Trash2 } from 'lucide-react';
-import { apiDelete, apiGet, apiPost, ApiError } from '@/lib/api';
+import { apiDelete, apiGet, apiPost, peekApiCache, ApiError } from '@/lib/api';
 import type { Category, Tag } from '@/types';
 
 export default function AdminCategoriesPage() {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [tags, setTags] = useState<Tag[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [categories, setCategories] = useState<Category[]>(
+    () => peekApiCache<Category[]>('/api/categories') || []
+  );
+  const [tags, setTags] = useState<Tag[]>(() => peekApiCache<Tag[]>('/api/tags') || []);
+  const [loading, setLoading] = useState(
+    () => !peekApiCache<Category[]>('/api/categories') || !peekApiCache<Tag[]>('/api/tags')
+  );
 
   const [catName, setCatName] = useState('');
   const [catDesc, setCatDesc] = useState('');
@@ -17,7 +21,7 @@ export default function AdminCategoriesPage() {
   const [tagName, setTagName] = useState('');
 
   const loadData = () => {
-    setLoading(true);
+    if (!peekApiCache<Category[]>('/api/categories')) setLoading(true);
     Promise.all([apiGet<Category[]>('/api/categories'), apiGet<Tag[]>('/api/tags')])
       .then(([cats, t]) => {
         setCategories(cats);

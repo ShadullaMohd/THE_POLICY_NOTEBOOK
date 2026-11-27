@@ -7,10 +7,12 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   body {
     @apply font-sans text-charcoal-500 bg-cream-50;
+    overflow-x: clip;
   }
 
   section[id],
@@ -18,7 +20,7 @@
   h2[id],
   h3[id],
   li[id] {
-    scroll-margin-top: 7rem;
+    scroll-margin-top: 7.5rem;
   }
 
   ::selection {
@@ -28,36 +30,36 @@
 
 @layer components {
   .article-body {
-    @apply max-w-article mx-auto text-lg leading-relaxed;
+    @apply max-w-article mx-auto text-base sm:text-lg leading-relaxed break-words;
   }
 
   .article-body h1 {
-    @apply font-serif text-display font-bold text-charcoal-700 mt-12 mb-6;
+    @apply font-serif text-2xl sm:text-display font-bold text-charcoal-700 mt-8 sm:mt-12 mb-4 sm:mb-6;
   }
 
   .article-body h2 {
-    @apply font-serif text-headline font-semibold text-charcoal-700 mt-10 mb-4 border-b border-charcoal-200 pb-2;
+    @apply font-serif text-xl sm:text-headline font-semibold text-charcoal-700 mt-8 sm:mt-10 mb-3 sm:mb-4 border-b border-charcoal-200 pb-2;
   }
 
   .article-body h3 {
-    @apply font-serif text-subheadline font-semibold text-charcoal-600 mt-8 mb-3;
+    @apply font-serif text-lg sm:text-subheadline font-semibold text-charcoal-600 mt-6 sm:mt-8 mb-2.5 sm:mb-3;
   }
 
   .article-body p {
-    @apply mb-6 text-charcoal-500 leading-[1.85];
+    @apply mb-5 sm:mb-6 text-charcoal-500 leading-[1.8] sm:leading-[1.85];
   }
 
   .article-body a {
-    @apply text-navy-500 underline decoration-navy-200 underline-offset-2 hover:decoration-navy-500 transition-colors;
+    @apply text-navy-500 underline decoration-navy-200 underline-offset-2 hover:decoration-navy-500 transition-colors break-words;
   }
 
   .article-body blockquote {
-    @apply border-l-4 border-burgundy-500 pl-6 py-2 my-8 italic text-charcoal-400;
+    @apply border-l-4 border-burgundy-500 pl-4 sm:pl-6 py-1.5 sm:py-2 my-6 sm:my-8 italic text-charcoal-400 text-[15px] sm:text-base;
   }
 
   .article-body ul,
   .article-body ol {
-    @apply mb-6 pl-6;
+    @apply mb-5 sm:mb-6 pl-5 sm:pl-6;
   }
 
   .article-body li {
@@ -73,15 +75,25 @@
   }
 
   .article-body table {
-    @apply w-full border-collapse my-8;
+    @apply w-full border-collapse my-6 sm:my-8;
+  }
+
+  @media (max-width: 639px) {
+    .article-body table,
+    .research-note-body table {
+      display: block;
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
   }
 
   .article-body th {
-    @apply bg-charcoal-50 font-sans font-semibold text-sm uppercase tracking-wider text-charcoal-400 p-3 text-left border-b-2 border-charcoal-200;
+    @apply bg-charcoal-50 font-sans font-semibold text-xs sm:text-sm uppercase tracking-wider text-charcoal-400 p-2.5 sm:p-3 text-left border-b-2 border-charcoal-200;
   }
 
   .article-body td {
-    @apply p-3 border-b border-charcoal-100 text-base;
+    @apply p-2.5 sm:p-3 border-b border-charcoal-100 text-sm sm:text-base;
   }
 
   .article-body figure {
@@ -126,6 +138,46 @@
 
   .btn-outline {
     @apply inline-flex items-center justify-center px-4 py-2 bg-white border border-charcoal-200 text-charcoal-700 text-sm font-medium hover:border-navy-500 hover:text-navy-500 disabled:opacity-50 transition-colors;
+  }
+
+  .research-note-body {
+    @apply text-sm text-charcoal-600 leading-relaxed max-w-none;
+  }
+  .research-note-body h1 {
+    @apply font-serif text-xl font-bold text-charcoal-700 mt-3 mb-2;
+  }
+  .research-note-body h2 {
+    @apply font-serif text-lg font-semibold text-charcoal-700 mt-3 mb-1.5 border-b border-charcoal-200 pb-1;
+  }
+  .research-note-body h3 {
+    @apply font-serif text-base font-semibold text-charcoal-600 mt-2 mb-1;
+  }
+  .research-note-body p {
+    @apply mb-2.5 leading-relaxed;
+  }
+  .research-note-body ul {
+    @apply list-disc pl-5 mb-2.5 space-y-1;
+  }
+  .research-note-body ol {
+    @apply list-decimal pl-5 mb-2.5 space-y-1;
+  }
+  .research-note-body blockquote {
+    @apply border-l-2 border-burgundy-500 pl-3 italic text-charcoal-500 my-2.5;
+  }
+  .research-note-body a {
+    @apply text-navy-500 underline break-all;
+  }
+  .research-note-body table {
+    @apply w-full border-collapse my-3 text-xs;
+  }
+  .research-note-body th {
+    @apply bg-charcoal-50 border border-charcoal-200 p-2 font-semibold text-left;
+  }
+  .research-note-body td {
+    @apply border border-charcoal-200 p-2;
+  }
+  .research-note-body img {
+    @apply max-w-full rounded-sm my-2;
   }
 }
 

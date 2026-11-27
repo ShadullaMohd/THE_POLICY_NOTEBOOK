@@ -2,19 +2,30 @@ import type { MetadataRoute } from 'next';
 import { ArticleStatus } from '@prisma/client';
 import prisma from '@/lib/prisma';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
 
+  const publishedWhere = {
+    status: ArticleStatus.PUBLISHED,
+    publishedAt: { lte: new Date() },
+  };
+
   const [articles, categories, authors] = await Promise.all([
     prisma.article.findMany({
-      where: { status: ArticleStatus.PUBLISHED, publishedAt: { lte: new Date() } },
+      where: publishedWhere,
       select: { slug: true, updatedAt: true },
       orderBy: { publishedAt: 'desc' },
     }),
-    prisma.category.findMany({ select: { slug: true, updatedAt: true } }),
-    prisma.author.findMany({ where: { isActive: true }, select: { slug: true, updatedAt: true } }),
+    prisma.category.findMany({
+      where: { articles: { some: publishedWhere } },
+      select: { slug: true, updatedAt: true },
+    }),
+    prisma.author.findMany({
+      where: { isActive: true, articles: { some: publishedWhere } },
+      select: { slug: true, updatedAt: true },
+    }),
   ]);
 
   const staticRoutes: MetadataRoute.Sitemap = [

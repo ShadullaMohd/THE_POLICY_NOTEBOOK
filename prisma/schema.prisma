@@ -32,6 +32,7 @@ model User {
   reviews       EditorialReview[]
   likes         ArticleLike[]
   comments      ArticleComment[]
+  researchTopics ResearchTopic[]
 
   @@map("users")
 }
@@ -127,12 +128,15 @@ model Article {
   reviews            EditorialReview[]
   likes              ArticleLike[]
   comments           ArticleComment[]
+  researchTopicId    String?
+  researchTopic      ResearchTopic?  @relation(fields: [researchTopicId], references: [id], onDelete: SetNull)
 
   @@index([status, publishedAt(sort: Desc)])
   @@index([categoryId])
   @@index([authorId])
   @@index([isFeatured])
   @@index([isTrending])
+  @@index([researchTopicId])
   @@map("articles")
 }
 
@@ -290,4 +294,41 @@ model AuditLog {
 
   @@index([entityType, entityId])
   @@map("audit_logs")
+}
+
+// ─── Editorial Research Workspace ───────────────────────────
+
+model ResearchTopic {
+  id          String         @id @default(uuid())
+  title       String
+  summary     String?        @db.Text
+  status      String         @default("IN_PROGRESS")
+  createdById String
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  createdBy   User           @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  notes       ResearchNote[]
+  articles    Article[]
+
+  @@index([createdById])
+  @@index([updatedAt(sort: Desc)])
+  @@map("research_topics")
+}
+
+model ResearchNote {
+  id         String        @id @default(uuid())
+  researchId String
+  title      String
+  content    String        @db.Text
+  sourceUrl  String?
+  sourceName String?
+  sortOrder  Int           @default(0)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  research   ResearchTopic @relation(fields: [researchId], references: [id], onDelete: Cascade)
+
+  @@index([researchId, sortOrder])
+  @@map("research_notes")
 }

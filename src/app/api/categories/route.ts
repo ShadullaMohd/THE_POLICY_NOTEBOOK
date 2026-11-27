@@ -4,6 +4,8 @@ import prisma from '@/lib/prisma';
 import { getAuthUserFromRequest, hasCmsRole } from '@/lib/auth';
 import { generateSlug, sanitizePlainText } from '@/lib/helpers';
 import { recordAuditLog } from '@/lib/audit';
+import { queryCategories } from '@/lib/queries';
+import { invalidateContentCache } from '@/lib/cache';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,12 +17,10 @@ const categorySchema = z.object({
   sortOrder: z.number().int().min(0).max(999).optional().default(0),
 });
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const categories = await prisma.category.findMany({
-      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
-      include: { _count: { select: { articles: true } } },
-    });
+    const onlyPublished = req.nextUrl.searchParams.get('onlyPublished') === 'true';
+    const categories = await queryCategories(onlyPublished);
     return NextResponse.json({ success: true, data: categories });
   } catch (err) {
     console.error('List categories error:', err);
@@ -78,6 +78,7 @@ export async function POST(req: NextRequest) {
       details: { name: category.name },
     });
 
+    invalidateContentCache(['/search']);
     return NextResponse.json({ success: true, data: category }, { status: 201 });
   } catch (err) {
     console.error('Create category error:', err);

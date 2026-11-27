@@ -7,6 +7,7 @@ import { getAuthUserFromRequest, hasCmsRole } from '@/lib/auth';
 import { isMultiRoleWorkflowEnabled } from '@/lib/features';
 import { generateSlug, sanitizePlainText } from '@/lib/helpers';
 import { recordAuditLog } from '@/lib/audit';
+import { invalidateContentCache } from '@/lib/cache';
 
 export const dynamic = 'force-dynamic';
 
@@ -129,6 +130,7 @@ export async function POST(req: NextRequest) {
       details: { name, email, role: body.role },
     });
 
+    invalidateContentCache(['/about']);
     return NextResponse.json(
       {
         success: true,

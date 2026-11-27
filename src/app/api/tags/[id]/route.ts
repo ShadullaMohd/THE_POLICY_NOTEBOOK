@@ -3,6 +3,7 @@ import { z } from 'zod';
 import prisma from '@/lib/prisma';
 import { getAuthUserFromRequest, hasCmsRole } from '@/lib/auth';
 import { generateSlug, sanitizePlainText } from '@/lib/helpers';
+import { invalidateContentCache } from '@/lib/cache';
 
 const tagSchema = z.object({
   name: z.string().min(2).max(60),
@@ -32,6 +33,7 @@ export async function PUT(
     const name = sanitizePlainText(parsed.data.name);
     const slug = generateSlug(parsed.data.slug || name);
     const updated = await prisma.tag.update({ where: { id }, data: { name, slug } });
+    invalidateContentCache(['/search']);
     return NextResponse.json({ success: true, data: updated });
   } catch (err) {
     console.error('Update tag error:', err);
@@ -54,6 +56,7 @@ export async function DELETE(
 
     const { id } = await context.params;
     await prisma.tag.delete({ where: { id } });
+    invalidateContentCache(['/search']);
     return NextResponse.json({ success: true, data: null, message: 'Tag deleted.' });
   } catch (err) {
     console.error('Delete tag error:', err);

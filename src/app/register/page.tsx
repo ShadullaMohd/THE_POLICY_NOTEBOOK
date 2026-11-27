@@ -8,6 +8,7 @@ import { UserPlus, ArrowRight } from 'lucide-react';
 import { Layout } from '@/components/layout/Layout';
 import { useAuth } from '@/context/AuthContext';
 import { ApiError } from '@/lib/api';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 
 function ReaderRegisterForm() {
   const router = useRouter();
@@ -83,7 +84,7 @@ function ReaderRegisterForm() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Your full name"
-            className="w-full px-3.5 py-2.5 border border-charcoal-200 text-sm focus:outline-none focus:border-navy-500"
+            className="w-full px-3.5 py-2.5 border border-charcoal-200 text-base sm:text-sm focus:outline-none focus:border-navy-500"
           />
         </div>
 
@@ -96,8 +97,8 @@ function ReaderRegisterForm() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-            className="w-full px-3.5 py-2.5 border border-charcoal-200 text-sm focus:outline-none focus:border-navy-500"
+            placeholder="you@domain.com"
+            className="w-full px-3.5 py-2.5 border border-charcoal-200 text-base sm:text-sm focus:outline-none focus:border-navy-500"
           />
         </div>
 
@@ -105,21 +106,20 @@ function ReaderRegisterForm() {
           <label className="block text-xs font-bold uppercase tracking-wider text-charcoal-500 mb-1.5">
             Password (min 8 characters)
           </label>
-          <input
-            type="password"
+          <PasswordInput
             required
             minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Create a strong password"
-            className="w-full px-3.5 py-2.5 border border-charcoal-200 text-sm focus:outline-none focus:border-navy-500"
+            className="w-full px-3.5 py-2.5 border border-charcoal-200 text-base sm:text-sm focus:outline-none focus:border-navy-500"
           />
         </div>
 
         <button
           type="submit"
           disabled={submitting}
-          className="w-full btn-primary py-2.5 text-center"
+          className="w-full btn-primary py-3 sm:py-2.5 text-center"
         >
           {submitting ? 'Creating Account...' : 'Create Free Account'}
         </button>

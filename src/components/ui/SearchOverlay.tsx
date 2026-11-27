@@ -5,15 +5,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search, X, ArrowRight } from 'lucide-react';
 import { apiGet } from '@/lib/api';
-import { formatIndianDate, useCategories } from '@/hooks/useArticles';
-import type { ArticleFormat, ArticleSummary, PaginatedResponse } from '@/types';
-
-const FORMATS: ArticleFormat[] = ['NEWS', 'ANALYSIS', 'EXPLAINER', 'RESEARCH', 'OPINION'];
+import { useAuth } from '@/context/AuthContext';
+import { formatIndianDate } from '@/hooks/useArticles';
+import type { ArticleSummary, PaginatedResponse } from '@/types';
 
 export function SearchOverlay({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
-  const { categories } = useCategories();
+  const { navCategories: categories, publishedFormats } = useAuth();
 
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
@@ -102,7 +101,7 @@ export function SearchOverlay({ isOpen, onClose }: { isOpen: boolean; onClose: (
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-charcoal-900/75 backdrop-blur-sm flex items-start justify-center pt-12 sm:pt-20 px-4 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-charcoal-900/75 backdrop-blur-sm flex items-start justify-center pt-4 sm:pt-20 px-3 sm:px-4 overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -110,68 +109,72 @@ export function SearchOverlay({ isOpen, onClose }: { isOpen: boolean; onClose: (
       aria-modal="true"
       aria-label="Search The Policy Notebook"
     >
-      <div className="w-full max-w-3xl bg-cream-50 border border-charcoal-200 shadow-xl p-6 sm:p-8 mb-12">
-        <div className="flex items-center justify-between border-b border-charcoal-200 pb-4 mb-6">
-          <span className="font-serif text-lg font-semibold text-navy-500">
+      <div className="w-full max-w-3xl bg-cream-50 border border-charcoal-200 shadow-xl p-4 sm:p-8 mb-8 sm:mb-12">
+        <div className="flex items-center justify-between border-b border-charcoal-200 pb-3 sm:pb-4 mb-4 sm:mb-6">
+          <span className="font-serif text-base sm:text-lg font-semibold text-navy-500">
             Search Archive &amp; Research
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-charcoal-400 hover:text-charcoal-700 transition-colors"
+            className="p-2 -mr-1 text-charcoal-400 hover:text-charcoal-700 transition-colors"
             aria-label="Close search"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
           <div className="relative">
-            <Search className="w-5 h-5 text-charcoal-400 absolute left-4 top-1/2 -translate-y-1/2" />
+            <Search className="w-5 h-5 text-charcoal-400 absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2" />
             <input
               ref={inputRef}
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search headlines, policy topics, authors, tags..."
-              className="w-full pl-12 pr-28 py-3.5 bg-white border border-charcoal-200 text-charcoal-700 font-sans text-base focus:outline-none focus:border-navy-500"
+              placeholder="Search headlines, topics, authors..."
+              className="w-full pl-11 sm:pl-12 pr-24 sm:pr-28 py-3 sm:py-3.5 bg-white border border-charcoal-200 text-charcoal-700 font-sans text-base focus:outline-none focus:border-navy-500"
             />
             <button
               type="submit"
-              className="absolute right-2 top-1/2 -translate-y-1/2 px-4 py-1.5 bg-navy-500 text-white text-sm font-medium hover:bg-navy-600 transition-colors"
+              className="absolute right-1.5 sm:right-2 top-1/2 -translate-y-1/2 px-3.5 sm:px-4 py-1.5 bg-navy-500 text-white text-xs sm:text-sm font-medium hover:bg-navy-600 transition-colors"
             >
               Search
             </button>
           </div>
 
-          <div className="flex flex-wrap gap-3 pt-1">
-            <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="px-3 py-1.5 bg-white border border-charcoal-200 text-xs font-medium text-charcoal-600 focus:outline-none focus:border-navy-500"
-              aria-label="Filter by category"
-            >
-              <option value="">All Categories</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.slug}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2.5 sm:gap-3 pt-1">
+            {categories.length > 0 && (
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="w-full sm:w-auto px-3 py-2 sm:py-1.5 bg-white border border-charcoal-200 text-sm sm:text-xs font-medium text-charcoal-600 focus:outline-none focus:border-navy-500"
+                aria-label="Filter by category"
+              >
+                <option value="">All Categories</option>
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.slug}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
+            )}
 
-            <select
-              value={selectedFormat}
-              onChange={(e) => setSelectedFormat(e.target.value)}
-              className="px-3 py-1.5 bg-white border border-charcoal-200 text-xs font-medium text-charcoal-600 focus:outline-none focus:border-navy-500"
-              aria-label="Filter by format"
-            >
-              <option value="">All Formats</option>
-              {FORMATS.map((fmt) => (
-                <option key={fmt} value={fmt}>
-                  {fmt}
-                </option>
-              ))}
-            </select>
+            {publishedFormats.length > 0 && (
+              <select
+                value={selectedFormat}
+                onChange={(e) => setSelectedFormat(e.target.value)}
+                className="w-full sm:w-auto px-3 py-2 sm:py-1.5 bg-white border border-charcoal-200 text-sm sm:text-xs font-medium text-charcoal-600 focus:outline-none focus:border-navy-500"
+                aria-label="Filter by format"
+              >
+                <option value="">All Formats</option>
+                {publishedFormats.map((fmt) => (
+                  <option key={fmt} value={fmt}>
+                    {fmt}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
         </form>
 

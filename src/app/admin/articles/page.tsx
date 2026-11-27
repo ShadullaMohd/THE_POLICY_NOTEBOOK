@@ -6,43 +6,65 @@ import toast from 'react-hot-toast';
 import { PenSquare, Search, Eye, Edit3, Trash2, Globe } from 'lucide-react';
 import { StatusBadge } from '@/components/admin/StatusBadge';
 import { useAuth } from '@/context/AuthContext';
-import { apiDelete, apiGet, apiPut, ApiError } from '@/lib/api';
+import { apiDelete, apiGet, apiPut, peekApiCache, ApiError } from '@/lib/api';
 import { formatIndianDate } from '@/lib/helpers';
 import type { ArticleSummary, PaginatedResponse } from '@/types';
 
 export default function AdminArticlesPage() {
-  const { user, features } = useAuth();
+  const { user, features, refreshNavCategories } = useAuth();
   const isPrivileged = user?.role === 'ADMIN' || user?.role === 'EDITOR';
 
-  const [articles, setArticles] = useState<PaginatedResponse<ArticleSummary> | null>(null);
-  const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [page, setPage] = useState(1);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  const initialUrl = '/api/articles?includeAll=true&page=1&pageSize=15';
+  const [articles, setArticles] = useState<PaginatedResponse<ArticleSummary> | null>(() =>
+    peekApiCache<PaginatedResponse<ArticleSummary>>(initialUrl)
+  );
+  const [loading, setLoading] = useState(
+    () => !peekApiCache<PaginatedResponse<ArticleSummary>>(initialUrl)
+  );
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   const statuses = features.multiRoleWorkflow
     ? ['ALL', 'PUBLISHED', 'UNDER_REVIEW', 'APPROVED', 'SCHEDULED', 'DRAFT', 'ARCHIVED']
     : ['ALL', 'PUBLISHED', 'SCHEDULED', 'DRAFT', 'ARCHIVED'];
 
   const loadArticles = useCallback(async () => {
-    setLoading(true);
-    try {
-      const qs = new URLSearchParams();
-      qs.set('includeAll', 'true');
-      qs.set('page', String(page));
-      qs.set('pageSize', '15');
-      if (statusFilter !== 'ALL') qs.set('status', statusFilter);
-      if (search.trim()) qs.set('search', search.trim());
+    const qs = new URLSearchParams();
+    qs.set('includeAll', 'true');
+    qs.set('page', String(page));
+    qs.set('pageSize', '15');
+    if (statusFilter !== 'ALL') qs.set('status', statusFilter);
+    if (debouncedSearch) qs.set('search', debouncedSearch);
 
-      const res = await apiGet<PaginatedResponse<ArticleSummary>>(`/api/articles?${qs.toString()}`);
+    const url = `/api/articles?${qs.toString()}`;
+    const cached = peekApiCache<PaginatedResponse<ArticleSummary>>(url);
+    if (cached) {
+      setArticles(cached);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
+
+    try {
+      const res = await apiGet<PaginatedResponse<ArticleSummary>>(url);
       setArticles(res);
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : 'Failed to load articles.');
     } finally {
       setLoading(false);
     }
-  }, [page, statusFilter, search]);
+  }, [page, statusFilter, debouncedSearch]);
 
   useEffect(() => {
     loadArticles();
@@ -53,6 +75,7 @@ export default function AdminArticlesPage() {
       await apiPut(`/api/articles/${id}/status`, { status: 'PUBLISHED' });
       toast.success('Article published live.');
       loadArticles();
+      refreshNavCategories();
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : 'Failed to publish.');
     }
@@ -64,6 +87,7 @@ export default function AdminArticlesPage() {
       toast.success('Article deleted.');
       setConfirmDeleteId(null);
       loadArticles();
+      refreshNavCategories();
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : 'Failed to delete article.');
     }

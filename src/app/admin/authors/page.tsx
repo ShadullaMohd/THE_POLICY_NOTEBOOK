@@ -5,13 +5,18 @@ import toast from 'react-hot-toast';
 import { UserPlus, Shield } from 'lucide-react';
 import { RoleBadge } from '@/components/admin/StatusBadge';
 import { useAuth } from '@/context/AuthContext';
-import { apiGet, apiPost, apiPut, ApiError } from '@/lib/api';
+import { apiGet, apiPost, apiPut, peekApiCache, ApiError } from '@/lib/api';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import type { Author, UserRole } from '@/types';
 
 export default function AdminAuthorsPage() {
   const { user, features } = useAuth();
-  const [authors, setAuthors] = useState<Author[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [authors, setAuthors] = useState<Author[]>(
+    () => peekApiCache<Author[]>('/api/authors?includeAll=true') || []
+  );
+  const [loading, setLoading] = useState(
+    () => !peekApiCache<Author[]>('/api/authors?includeAll=true')
+  );
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -22,7 +27,7 @@ export default function AdminAuthorsPage() {
   const [creating, setCreating] = useState(false);
 
   const loadAuthors = () => {
-    setLoading(true);
+    if (!peekApiCache<Author[]>('/api/authors?includeAll=true')) setLoading(true);
     apiGet<Author[]>('/api/authors?includeAll=true')
       .then(setAuthors)
       .catch((err) => toast.error(err instanceof ApiError ? err.message : 'Failed to load team.'))
@@ -118,14 +123,13 @@ export default function AdminAuthorsPage() {
                   placeholder="Email Address *"
                   className="px-3 py-2 border border-charcoal-200 text-sm"
                 />
-                <input
-                  type="password"
+                <PasswordInput
                   required
                   minLength={8}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Initial Password (min 8) *"
-                  className="px-3 py-2 border border-charcoal-200 text-sm"
+                  className="w-full px-3 py-2 border border-charcoal-200 text-base sm:text-sm"
                 />
                 <select
                   value={role}

@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   FileText,
   PenSquare,
+  FlaskConical,
   Users,
   Tags,
   Mail,
@@ -28,6 +29,7 @@ export function AdminSidebar() {
     { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, visible: true },
     { href: '/admin/articles', label: 'Articles', icon: FileText, visible: true },
     { href: '/admin/articles/new', label: 'New Article', icon: PenSquare, visible: true },
+    { href: '/admin/research', label: 'Research', icon: FlaskConical, visible: true },
     {
       href: '/admin/authors',
       label: 'Team & Authors',

@@ -33,7 +33,7 @@ export function NewsletterCTA() {
   };
 
   return (
-    <section id="newsletter" className="py-16 bg-navy-600 text-white">
+    <section id="newsletter" className="py-12 sm:py-16 bg-navy-600 text-white">
       <div className="max-w-wide mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-cream-200 mb-3">
@@ -41,10 +41,10 @@ export function NewsletterCTA() {
             <span>The Policy Notebook Briefing</span>
           </div>
 
-          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-white mb-4">
+          <h2 className="font-serif text-2xl sm:text-4xl font-bold text-white mb-3 sm:mb-4 leading-tight">
             Stay Informed on Policy, Governance &amp; Strategy
           </h2>
-          <p className="text-navy-100 text-base leading-relaxed mb-8">
+          <p className="text-navy-100 text-sm sm:text-base leading-relaxed mb-7 sm:mb-8">
             Receive weekly dispatches featuring new long-form research, legislative explainers, and
             curated reading on Indian public policy and international affairs.
           </p>
@@ -68,7 +68,7 @@ export function NewsletterCTA() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email address"
                 aria-label="Email address"
-                className="flex-1 px-4 py-3.5 bg-white text-charcoal-700 placeholder-charcoal-400 text-sm focus:outline-none"
+                className="flex-1 px-4 py-3.5 bg-white text-charcoal-700 placeholder-charcoal-400 text-base sm:text-sm focus:outline-none"
               />
               <button
                 type="submit"

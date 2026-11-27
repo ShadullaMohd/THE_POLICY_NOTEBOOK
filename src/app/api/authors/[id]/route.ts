@@ -2,10 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { UserRole } from '@prisma/client';
 import { z } from 'zod';
 import prisma from '@/lib/prisma';
-import { getAuthUserFromRequest } from '@/lib/auth';
+import { getAuthUserFromRequest, invalidateAuthUserCache } from '@/lib/auth';
 import { generateSlug, sanitizePlainText } from '@/lib/helpers';
 import { recordAuditLog } from '@/lib/audit';
 import { summarySelect } from '@/lib/queries';
+import { invalidateContentCache } from '@/lib/cache';
 
 export const dynamic = 'force-dynamic';
 
@@ -183,6 +184,8 @@ export async function PUT(
       details: { name: updated.name },
     });
 
+    invalidateAuthUserCache(existing.userId);
+    invalidateContentCache(['/about', `/author/${updated.slug}`]);
     return NextResponse.json({ success: true, data: updated });
   } catch (err) {
     console.error('Update author error:', err);

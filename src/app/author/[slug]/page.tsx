@@ -7,7 +7,7 @@ import { ArticleGrid } from '@/components/home/ArticleGrid';
 import { NewsletterCTA } from '@/components/home/NewsletterCTA';
 import { queryAuthorBySlug, queryPublishedArticles } from '@/lib/queries';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,

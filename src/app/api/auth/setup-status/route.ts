@@ -5,10 +5,18 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const count = await prisma.user.count();
+    const adminCount = await prisma.user.count({ where: { role: 'ADMIN' } });
+    const designatedAdminEmail = (
+      process.env.ADMIN_EMAIL || 'itskoushik007@gmail.com'
+    )
+      .toLowerCase()
+      .trim();
     return NextResponse.json({
       success: true,
-      data: { needsSetup: count === 0 },
+      data: {
+        needsSetup: adminCount === 0,
+        designatedAdminEmail: adminCount === 0 ? designatedAdminEmail : undefined,
+      },
     });
   } catch (err) {
     console.error('Setup status error:', err);

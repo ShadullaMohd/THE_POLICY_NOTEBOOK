@@ -15,7 +15,7 @@ import {
 import { StatCard } from '@/components/admin/StatCard';
 import { StatusBadge } from '@/components/admin/StatusBadge';
 import { useAuth } from '@/context/AuthContext';
-import { apiGet } from '@/lib/api';
+import { apiGet, peekApiCache } from '@/lib/api';
 import { formatIndianDate } from '@/lib/helpers';
 import type { ArticleStatus, DashboardStats } from '@/types';
 
@@ -33,20 +33,35 @@ interface RecentArticle {
 
 export default function AdminDashboardPage() {
   const { user, features } = useAuth();
-  const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [recent, setRecent] = useState<RecentArticle[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState<DashboardStats | null>(() =>
+    peekApiCache<DashboardStats>('/api/dashboard/stats')
+  );
+  const [recent, setRecent] = useState<RecentArticle[]>(
+    () => peekApiCache<RecentArticle[]>('/api/dashboard/recent') || []
+  );
+  const [loading, setLoading] = useState(
+    () =>
+      !peekApiCache<DashboardStats>('/api/dashboard/stats') ||
+      !peekApiCache<RecentArticle[]>('/api/dashboard/recent')
+  );
 
   useEffect(() => {
+    let active = true;
     Promise.all([
       apiGet<DashboardStats>('/api/dashboard/stats'),
       apiGet<RecentArticle[]>('/api/dashboard/recent'),
     ])
       .then(([s, r]) => {
+        if (!active) return;
         setStats(s);
         setRecent(r);
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (

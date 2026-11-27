@@ -8,26 +8,22 @@ import { SearchOverlay } from '@/components/ui/SearchOverlay';
 import { PolicyNotebookIcon } from '@/components/ui/BrandIcon';
 import { useAuth } from '@/context/AuthContext';
 
-const NAV_ITEMS = [
-  { label: 'Home', to: '/' },
-  { label: 'Governance', to: '/category/governance' },
-  { label: 'Public Policy', to: '/category/public-policy' },
-  { label: 'Economy', to: '/category/economy' },
-  { label: 'International Relations', to: '/category/international-relations' },
-  { label: 'Geopolitics', to: '/category/geopolitics' },
-  { label: 'Technology & Society', to: '/category/technology-society' },
-  { label: 'Opinion', to: '/category/opinion' },
-  { label: 'Explainers', to: '/category/explainers' },
-  { label: 'About Us', to: '/about' },
-];
-
 export function Header() {
-  const { isAuthenticated, user, features, logout } = useAuth();
+  const { isAuthenticated, user, features, navCategories, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [showStickyBrand, setShowStickyBrand] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
+
+  const navItems = [
+    ...(navCategories.length > 0 ? [{ label: 'Home', to: '/' }] : []),
+    ...navCategories.map((cat) => ({
+      label: cat.name,
+      to: `/category/${cat.slug}`,
+    })),
+    { label: 'About Us', to: '/about' },
+  ];
 
   const handleLogout = async () => {
     await logout();
@@ -72,19 +68,19 @@ export function Header() {
       {/* Top edition bar + Desktop masthead scroll naturally so sticky nav never resizes flow height */}
       <div className="bg-cream-50">
         <div className="border-b border-charcoal-100 bg-white h-9">
-          <div className="max-w-wide mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between text-xs text-charcoal-400">
-            <div className="flex items-center gap-3">
-              <span className="font-medium text-charcoal-600">{todayFormatted}</span>
+          <div className="max-w-wide mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-3 text-xs text-charcoal-400">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="font-medium text-charcoal-600 truncate">{todayFormatted}</span>
               <span className="hidden sm:inline text-charcoal-300">|</span>
-              <span className="hidden sm:inline uppercase tracking-widest text-[11px] text-navy-500 font-semibold">
+              <span className="hidden md:inline uppercase tracking-widest text-[11px] text-navy-500 font-semibold whitespace-nowrap">
                 Independent Policy Research &amp; Journalism
               </span>
             </div>
-            <div className="flex items-center gap-4">
-              <span className="hidden md:inline text-[11px] px-2 py-0.5 bg-burgundy-50 text-burgundy-600 border border-burgundy-100 font-medium">
-                Demonstration Edition
-              </span>
-              <Link href="/editorial-standards" className="hover:text-navy-500 transition-colors">
+            <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+              <Link
+                href="/editorial-standards"
+                className="hidden sm:inline hover:text-navy-500 transition-colors"
+              >
                 Editorial Standards
               </Link>
               <Link href="/contact" className="hover:text-navy-500 transition-colors">
@@ -175,28 +171,28 @@ export function Header() {
       {/* Constant-height sticky navigation header (zero height transition = zero scroll jitter) */}
       <header className="bg-cream-50/95 backdrop-blur-sm border-b border-charcoal-200 sticky top-0 z-40">
         {/* Mobile fixed-height header */}
-        <div className="flex lg:hidden items-center justify-between h-14 px-4">
+        <div className="flex lg:hidden items-center justify-between h-14 px-3 sm:px-4 gap-2">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="p-2 -ml-2 text-charcoal-600 hover:text-navy-500"
+            className="min-w-[44px] min-h-[44px] -ml-2 flex items-center justify-center text-charcoal-600 hover:text-navy-500 shrink-0"
             aria-label="Open navigation menu"
           >
             <Menu className="w-6 h-6" />
           </button>
 
-          <Link href="/" className="flex items-center gap-2 min-w-0">
+          <Link href="/" className="flex items-center gap-2 min-w-0 flex-1 justify-center sm:justify-start">
             <PolicyNotebookIcon className="w-6 h-6 shrink-0" />
-            <span className="font-serif font-bold tracking-tight text-charcoal-700 text-lg sm:text-xl truncate">
+            <span className="font-serif font-bold tracking-tight text-charcoal-700 text-base sm:text-xl truncate">
               The Policy Notebook
             </span>
           </Link>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="p-2 text-charcoal-600 hover:text-navy-500"
+              className="min-w-[40px] min-h-[44px] flex items-center justify-center text-charcoal-600 hover:text-navy-500"
               aria-label="Search"
             >
               <Search className="w-5 h-5" />
@@ -204,12 +200,38 @@ export function Header() {
             <button
               type="button"
               onClick={handleSubscribeClick}
-              className="px-3 py-1.5 bg-navy-500 text-white text-xs font-medium tracking-wide hover:bg-navy-600 transition-colors"
+              className="px-3 py-2 bg-navy-500 text-white text-xs font-medium tracking-wide hover:bg-navy-600 transition-colors shrink-0"
             >
               Subscribe
             </button>
           </div>
         </div>
+
+        {/* Mobile one-tap horizontal section switcher */}
+        {navItems.length > 0 && (
+          <nav
+            aria-label="Mobile quick sections"
+            className="flex lg:hidden items-center gap-2 overflow-x-auto no-scrollbar px-3 sm:px-4 py-2 border-t border-charcoal-100 bg-white/90"
+          >
+            {navItems.map((item) => {
+              const isActive =
+                item.to === '/' ? pathname === '/' : pathname.startsWith(item.to);
+              return (
+                <Link
+                  key={`mob-${item.to}`}
+                  href={item.to}
+                  className={`px-3 py-1.5 text-xs font-medium whitespace-nowrap rounded-sm border transition-colors shrink-0 ${
+                    isActive
+                      ? 'bg-navy-500 text-white border-navy-500 font-semibold'
+                      : 'bg-cream-50 text-charcoal-600 border-charcoal-200 hover:border-navy-400'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
 
         {/* Desktop fixed-height sticky navigation bar */}
         <nav
@@ -227,7 +249,7 @@ export function Header() {
           </Link>
 
           <div className="flex items-center justify-center gap-5 overflow-x-auto no-scrollbar">
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const isActive =
                 item.to === '/' ? pathname === '/' : pathname.startsWith(item.to);
               return (
@@ -286,7 +308,7 @@ export function Header() {
                 </button>
               </div>
               <nav className="flex flex-col space-y-1">
-                {NAV_ITEMS.map((item) => {
+                {navItems.map((item) => {
                   const isActive =
                     item.to === '/' ? pathname === '/' : pathname.startsWith(item.to);
                   return (

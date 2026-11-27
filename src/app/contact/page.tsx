@@ -34,14 +34,14 @@ export default function ContactPage() {
 
   return (
     <Layout>
-      <section className="py-14">
+      <section className="py-10 sm:py-14">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
             <div className="w-12 h-1 bg-burgundy-500 mb-4" />
             <p className="text-xs font-bold uppercase tracking-widest text-navy-500 mb-2">
               Get in Touch
             </p>
-            <h1 className="font-serif text-4xl font-bold text-charcoal-700 mb-3">
+            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-charcoal-700 mb-3">
               Contact the Editorial Desk
             </h1>
             <p className="text-sm text-charcoal-500 leading-relaxed">
@@ -51,7 +51,7 @@ export default function ContactPage() {
           </div>
 
           {submitted ? (
-            <div className="bg-white border border-charcoal-200 p-8 text-center">
+            <div className="bg-white border border-charcoal-200 p-6 sm:p-8 text-center">
               <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto mb-3" />
               <h2 className="font-serif text-2xl font-bold text-charcoal-700 mb-2">
                 Thank you for writing to us
@@ -70,7 +70,7 @@ export default function ContactPage() {
           ) : (
             <form
               onSubmit={handleSubmit}
-              className="bg-white border border-charcoal-200 p-6 sm:p-8 space-y-5"
+              className="bg-white border border-charcoal-200 p-5 sm:p-8 space-y-5"
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -83,7 +83,7 @@ export default function ContactPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Full name"
-                    className="w-full px-3.5 py-2.5 border border-charcoal-200 text-sm focus:outline-none focus:border-navy-500"
+                    className="w-full px-3.5 py-2.5 border border-charcoal-200 text-base sm:text-sm focus:outline-none focus:border-navy-500"
                   />
                 </div>
                 <div>
@@ -95,8 +95,8 @@ export default function ContactPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className="w-full px-3.5 py-2.5 border border-charcoal-200 text-sm focus:outline-none focus:border-navy-500"
+                    placeholder="you@domain.com"
+                    className="w-full px-3.5 py-2.5 border border-charcoal-200 text-base sm:text-sm focus:outline-none focus:border-navy-500"
                   />
                 </div>
               </div>
@@ -111,7 +111,7 @@ export default function ContactPage() {
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="Corrections, research inquiry, or feedback"
-                  className="w-full px-3.5 py-2.5 border border-charcoal-200 text-sm focus:outline-none focus:border-navy-500"
+                  className="w-full px-3.5 py-2.5 border border-charcoal-200 text-base sm:text-sm focus:outline-none focus:border-navy-500"
                 />
               </div>
 
@@ -125,18 +125,18 @@ export default function ContactPage() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Write your message..."
-                  className="w-full px-3.5 py-2.5 border border-charcoal-200 text-sm focus:outline-none focus:border-navy-500"
+                  className="w-full px-3.5 py-2.5 border border-charcoal-200 text-base sm:text-sm focus:outline-none focus:border-navy-500"
                 />
               </div>
 
-              <div className="flex items-center justify-between pt-2">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
                 <span className="inline-flex items-center gap-1.5 text-xs text-charcoal-400">
-                  <Mail className="w-3.5 h-3.5" /> editorial@thepolicynotebook.in
+                  <Mail className="w-3.5 h-3.5 shrink-0" /> Messages go directly to the editorial desk
                 </span>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="btn-primary inline-flex items-center gap-2"
+                  className="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 py-3 sm:py-2"
                 >
                   <Send className="w-4 h-4" />
                   {submitting ? 'Sending...' : 'Send Message'}

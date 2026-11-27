@@ -4,6 +4,7 @@ import { z } from 'zod';
 import prisma from '@/lib/prisma';
 import { getAuthUserFromRequest, hasCmsRole } from '@/lib/auth';
 import { recordAuditLog } from '@/lib/audit';
+import { invalidateContentCache } from '@/lib/cache';
 
 const statusChangeSchema = z.object({
   status: z.nativeEnum(ArticleStatus),
@@ -125,6 +126,11 @@ export async function PUT(
       details: { from: existing.status, to: status, comments },
     });
 
+    invalidateContentCache([
+      '/search',
+      `/article/${updated.slug}`,
+      `/category/${updated.category.slug}`,
+    ]);
     return NextResponse.json({ success: true, data: updated });
   } catch (err) {
     console.error('Status change error:', err);

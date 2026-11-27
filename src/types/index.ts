@@ -127,6 +127,32 @@ export interface Article {
   tags: { tag: Tag }[];
   references: ArticleReference[];
   reviews?: EditorialReview[];
+  researchTopicId?: string | null;
+}
+
+export interface ResearchNote {
+  id: string;
+  researchId: string;
+  title: string;
+  content: string;
+  sourceUrl?: string | null;
+  sourceName?: string | null;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ResearchTopic {
+  id: string;
+  title: string;
+  summary?: string | null;
+  status: string;
+  createdById: string;
+  createdAt: string;
+  updatedAt: string;
+  notes: ResearchNote[];
+  articles?: Array<{ id: string; title: string; slug: string; status: ArticleStatus }>;
+  _count?: { notes: number; articles: number };
 }
 
 export interface ArticleSummary {

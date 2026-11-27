@@ -3,22 +3,30 @@
 import { useEffect, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { Download, Trash2 } from 'lucide-react';
-import { apiDelete, apiGet, ApiError } from '@/lib/api';
+import { apiDelete, apiGet, peekApiCache, ApiError } from '@/lib/api';
 import { formatIndianDate } from '@/lib/helpers';
 import type { SubscriberListResponse } from '@/types';
 
 export default function AdminSubscribersPage() {
-  const [data, setData] = useState<SubscriberListResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const initialUrl = '/api/newsletter/subscribers?status=all&page=1&pageSize=25';
+  const [data, setData] = useState<SubscriberListResponse | null>(() =>
+    peekApiCache<SubscriberListResponse>(initialUrl)
+  );
+  const [loading, setLoading] = useState(() => !peekApiCache<SubscriberListResponse>(initialUrl));
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'unsubscribed'>('all');
   const [page, setPage] = useState(1);
 
   const loadSubscribers = useCallback(async () => {
-    setLoading(true);
+    const url = `/api/newsletter/subscribers?status=${statusFilter}&page=${page}&pageSize=25`;
+    const cached = peekApiCache<SubscriberListResponse>(url);
+    if (cached) {
+      setData(cached);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
     try {
-      const res = await apiGet<SubscriberListResponse>(
-        `/api/newsletter/subscribers?status=${statusFilter}&page=${page}&pageSize=25`
-      );
+      const res = await apiGet<SubscriberListResponse>(url);
       setData(res);
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : 'Failed to load subscribers.');

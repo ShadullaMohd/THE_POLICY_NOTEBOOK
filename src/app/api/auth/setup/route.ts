@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import prisma from '@/lib/prisma';
-import { setAuthCookiesOnResponse, signAccessToken, signRefreshToken } from '@/lib/auth';
+import {
+  invalidateAuthUserCache,
+  setAuthCookiesOnResponse,
+  signAccessToken,
+  signRefreshToken,
+} from '@/lib/auth';
 import { generateSlug } from '@/lib/helpers';
 import { recordAuditLog } from '@/lib/audit';
 
@@ -15,8 +20,8 @@ const setupSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
-    const existingCount = await prisma.user.count();
-    if (existingCount > 0) {
+    const existingAdminCount = await prisma.user.count({ where: { role: 'ADMIN' } });
+    if (existingAdminCount > 0) {
       return NextResponse.json(
         { success: false, message: 'Initial setup has already been completed. Please sign in.' },
         { status: 403 }
@@ -33,19 +38,38 @@ export async function POST(req: NextRequest) {
     }
 
     const { name, email, password, designation } = parsed.data;
+    const normalizedEmail = email.toLowerCase().trim();
+    const designatedAdminEmail = (
+      process.env.ADMIN_EMAIL || 'itskoushik007@gmail.com'
+    )
+      .toLowerCase()
+      .trim();
+
+    if (normalizedEmail !== designatedAdminEmail) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: `Only ${designatedAdminEmail} is authorized to initialize the Admin account.`,
+        },
+        { status: 403 }
+      );
+    }
+
     const passwordHash = await bcrypt.hash(password, 12);
     const baseSlug = generateSlug(name) || 'editor';
+    const existingAuthorSlug = await prisma.author.findUnique({ where: { slug: baseSlug } });
+    const authorSlug = existingAuthorSlug ? `${baseSlug}-${Date.now().toString().slice(-4)}` : baseSlug;
 
     const user = await prisma.user.create({
       data: {
-        email: email.toLowerCase().trim(),
+        email: normalizedEmail,
         passwordHash,
         role: 'ADMIN',
         isActive: true,
         author: {
           create: {
             name: name.trim(),
-            slug: baseSlug,
+            slug: authorSlug,
             designation: designation?.trim() || 'Founding Editor',
             shortBio: 'Founding Editor at The Policy Notebook.',
             isActive: true,
@@ -54,6 +78,8 @@ export async function POST(req: NextRequest) {
       },
       include: { author: true },
     });
+
+    invalidateAuthUserCache(user.id);
 
     await recordAuditLog({
       userId: user.id,

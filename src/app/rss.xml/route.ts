@@ -2,7 +2,7 @@ import { ArticleStatus } from '@prisma/client';
 import prisma from '@/lib/prisma';
 import { escapeXml } from '@/lib/helpers';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export async function GET() {
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');

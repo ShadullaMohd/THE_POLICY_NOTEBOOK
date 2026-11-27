@@ -4,7 +4,7 @@ import { Layout } from '@/components/layout/Layout';
 import { NewsletterCTA } from '@/components/home/NewsletterCTA';
 import { queryActiveAuthors } from '@/lib/queries';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'About The Policy Notebook',
@@ -17,16 +17,16 @@ export default async function AboutPage() {
 
   return (
     <Layout>
-      <section className="bg-white border-b border-charcoal-200 py-14">
+      <section className="bg-white border-b border-charcoal-200 py-10 sm:py-14">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="w-12 h-1 bg-burgundy-500 mb-5" />
+          <div className="w-12 h-1 bg-burgundy-500 mb-4 sm:mb-5" />
           <p className="text-xs font-bold uppercase tracking-widest text-navy-500 mb-2">
             About the Publication
           </p>
-          <h1 className="font-serif text-4xl sm:text-5xl font-bold text-charcoal-700 leading-tight mb-5">
+          <h1 className="font-serif text-3xl sm:text-5xl font-bold text-charcoal-700 leading-tight mb-4 sm:mb-5">
             Evidence-Driven Journalism for Indian Public Policy
           </h1>
-          <p className="text-lg text-charcoal-500 leading-relaxed">
+          <p className="text-base sm:text-lg text-charcoal-500 leading-relaxed">
             <strong>The Policy Notebook</strong> is an independent digital publication dedicated to
             rigorous policy analysis, legislative explainers, macroeconomic reporting, and strategic
             research across India and the Indo-Pacific.
@@ -34,9 +34,9 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="py-12">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 text-charcoal-600 leading-relaxed">
-          <div className="bg-white border border-charcoal-200 p-8 space-y-4">
+      <section className="py-8 sm:py-12">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8 text-charcoal-600 leading-relaxed">
+          <div className="bg-white border border-charcoal-200 p-5 sm:p-8 space-y-4">
             <h2 className="font-serif text-2xl font-bold text-charcoal-700">What We Publish</h2>
             <p>
               Complex governance questions rarely fit inside breaking-news headlines. Our dispatches

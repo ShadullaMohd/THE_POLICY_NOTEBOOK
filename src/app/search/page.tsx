@@ -2,9 +2,9 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { Layout } from '@/components/layout/Layout';
 import { SearchPageClient } from '@/components/ui/SearchPageClient';
-import { queryCategories, queryTags } from '@/lib/queries';
+import { queryCategories, queryPublishedFormats, queryTags } from '@/lib/queries';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'Search & Archive',
@@ -12,7 +12,11 @@ export const metadata: Metadata = {
 };
 
 export default async function SearchPage() {
-  const [categories, tags] = await Promise.all([queryCategories(), queryTags()]);
+  const [categories, tags, availableFormats] = await Promise.all([
+    queryCategories(true),
+    queryTags(true),
+    queryPublishedFormats(),
+  ]);
 
   return (
     <Layout>
@@ -23,7 +27,11 @@ export default async function SearchPage() {
           </div>
         }
       >
-        <SearchPageClient categories={categories} tags={tags} />
+        <SearchPageClient
+          categories={categories}
+          tags={tags}
+          availableFormats={availableFormats}
+        />
       </Suspense>
     </Layout>
   );

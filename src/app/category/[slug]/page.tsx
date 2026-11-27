@@ -4,11 +4,13 @@ import { notFound } from 'next/navigation';
 import { Layout } from '@/components/layout/Layout';
 import { ArticleGrid } from '@/components/home/ArticleGrid';
 import { NewsletterCTA } from '@/components/home/NewsletterCTA';
-import { queryCategoryBySlug, queryPublishedArticles } from '@/lib/queries';
+import {
+  queryCategoryBySlug,
+  queryPublishedArticles,
+  queryPublishedFormatsByCategorySlug,
+} from '@/lib/queries';
 
-export const dynamic = 'force-dynamic';
-
-const FORMAT_FILTERS = ['ALL', 'NEWS', 'ANALYSIS', 'EXPLAINER', 'RESEARCH', 'OPINION'] as const;
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
@@ -40,7 +42,7 @@ export default async function CategoryPage({
   const sort = sp.sort === 'trending' || sp.sort === 'oldest' ? sp.sort : 'latest';
   const page = Math.max(1, parseInt(sp.page || '1', 10) || 1);
 
-  const [category, articlesData] = await Promise.all([
+  const [category, articlesData, availableFormats] = await Promise.all([
     queryCategoryBySlug(slug),
     queryPublishedArticles({
       category: slug,
@@ -49,11 +51,17 @@ export default async function CategoryPage({
       page,
       pageSize: 12,
     }),
+    queryPublishedFormatsByCategorySlug(slug),
   ]);
 
   if (!category) {
     notFound();
   }
+
+  const formatFilters =
+    availableFormats.length > 1
+      ? (['ALL', ...availableFormats] as const)
+      : ([...availableFormats] as const);
 
   function buildUrl(next: { format?: string; sort?: string; page?: number }) {
     const qs = new URLSearchParams();
@@ -69,64 +77,69 @@ export default async function CategoryPage({
 
   return (
     <Layout>
-      <section className="bg-white border-b border-charcoal-200 py-12">
+      <section className="bg-white border-b border-charcoal-200 py-8 sm:py-12">
         <div className="max-w-wide mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="w-12 h-1 bg-burgundy-500 mb-4" />
-          <p className="text-xs font-bold uppercase tracking-widest text-navy-500 mb-2">
+          <div className="w-12 h-1 bg-burgundy-500 mb-3 sm:mb-4" />
+          <p className="text-xs font-bold uppercase tracking-widest text-navy-500 mb-1.5 sm:mb-2">
             Policy Vertical
           </p>
-          <h1 className="font-serif text-3xl sm:text-5xl font-bold text-charcoal-700 mb-3">
+          <h1 className="font-serif text-3xl sm:text-5xl font-bold text-charcoal-700 mb-2.5 sm:mb-3">
             {category.name}
           </h1>
           {category.description && (
-            <p className="text-base sm:text-lg text-charcoal-400 max-w-3xl leading-relaxed">
+            <p className="text-sm sm:text-lg text-charcoal-400 max-w-3xl leading-relaxed">
               {category.description}
             </p>
           )}
         </div>
       </section>
 
-      <section className="bg-cream-100 border-b border-charcoal-200 py-3.5">
-        <div className="max-w-wide mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {FORMAT_FILTERS.map((fmt) => {
-              const active = activeFormat === fmt;
-              return (
-                <Link
-                  key={fmt}
-                  href={buildUrl({ format: fmt, page: 1 })}
-                  className={`px-3 py-1.5 text-xs font-semibold uppercase tracking-wider border transition-colors ${
-                    active
-                      ? 'bg-navy-500 text-white border-navy-500'
-                      : 'bg-white text-charcoal-600 border-charcoal-200 hover:border-navy-400'
-                  }`}
-                >
-                  {fmt === 'ALL' ? 'All Formats' : fmt}
-                </Link>
-              );
-            })}
-          </div>
+      {availableFormats.length > 0 && (
+        <section className="bg-cream-100 border-b border-charcoal-200 py-3">
+          <div className="max-w-wide mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 py-0.5">
+              {formatFilters.map((fmt) => {
+                const active =
+                  activeFormat === fmt || (availableFormats.length === 1 && activeFormat === 'ALL');
+                return (
+                  <Link
+                    key={fmt}
+                    href={buildUrl({ format: fmt, page: 1 })}
+                    className={`px-3 py-1.5 min-h-[34px] inline-flex items-center text-xs font-semibold uppercase tracking-wider border whitespace-nowrap shrink-0 transition-colors ${
+                      active
+                        ? 'bg-navy-500 text-white border-navy-500'
+                        : 'bg-white text-charcoal-600 border-charcoal-200 hover:border-navy-400'
+                    }`}
+                  >
+                    {fmt === 'ALL' ? 'All Formats' : fmt}
+                  </Link>
+                );
+              })}
+            </div>
 
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-charcoal-400 font-medium">Sort:</span>
-            {(['latest', 'trending', 'oldest'] as const).map((s) => (
-              <Link
-                key={s}
-                href={buildUrl({ sort: s, page: 1 })}
-                className={`px-2.5 py-1 border capitalize ${
-                  sort === s
-                    ? 'bg-charcoal-700 text-white border-charcoal-700'
-                    : 'bg-white text-charcoal-600 border-charcoal-200 hover:border-charcoal-400'
-                }`}
-              >
-                {s}
-              </Link>
-            ))}
+            {articlesData.total > 1 && (
+              <div className="flex items-center gap-2 text-xs shrink-0">
+                <span className="text-charcoal-400 font-medium">Sort:</span>
+                {(['latest', 'trending', 'oldest'] as const).map((s) => (
+                  <Link
+                    key={s}
+                    href={buildUrl({ sort: s, page: 1 })}
+                    className={`px-2.5 py-1.5 border capitalize ${
+                      sort === s
+                        ? 'bg-charcoal-700 text-white border-charcoal-700'
+                        : 'bg-white text-charcoal-600 border-charcoal-200 hover:border-charcoal-400'
+                    }`}
+                  >
+                    {s}
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      <section className="py-12">
+      <section className="py-8 sm:py-12">
         <div className="max-w-wide mx-auto px-4 sm:px-6 lg:px-8">
           {articlesData.items.length === 0 ? (
             <div className="bg-white border border-charcoal-200 p-12 text-center">

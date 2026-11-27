@@ -109,7 +109,7 @@ export function ArticleEngagementSection({ slug }: { slug: string }) {
     <section
       id="discussion"
       aria-label="Reader Likes and Comments"
-      className="my-12 bg-white border border-charcoal-200 p-6 sm:p-8"
+      className="my-8 sm:my-12 bg-white border border-charcoal-200 p-4 sm:p-8"
     >
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-charcoal-100 pb-5 mb-6">
         <div className="flex items-center gap-4">
@@ -165,13 +165,13 @@ export function ArticleEngagementSection({ slug }: { slug: string }) {
             value={commentText}
             onChange={(e) => setCommentText(e.target.value)}
             placeholder="Share a thoughtful perspective or question on this analysis..."
-            className="w-full px-3.5 py-2.5 border border-charcoal-200 text-sm focus:outline-none focus:border-navy-500"
+            className="w-full px-3.5 py-2.5 border border-charcoal-200 text-base sm:text-sm focus:outline-none focus:border-navy-500"
           />
           <div className="flex justify-end">
             <button
               type="submit"
               disabled={postingComment}
-              className="inline-flex items-center gap-2 px-5 py-2 bg-navy-500 hover:bg-navy-600 disabled:opacity-60 text-white text-xs font-semibold uppercase tracking-wider transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:py-2 bg-navy-500 hover:bg-navy-600 disabled:opacity-60 text-white text-xs font-semibold uppercase tracking-wider transition-colors"
             >
               <Send className="w-3.5 h-3.5" />
               <span>{postingComment ? 'Posting...' : 'Post Comment'}</span>

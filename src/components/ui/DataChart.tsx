@@ -18,17 +18,22 @@ export function DataChart({ title, type = 'bar', unit = '', source, data }: Data
   const niceMax = Math.ceil(maxVal * 1.15);
 
   return (
-    <figure className="my-10 bg-white border border-charcoal-200 p-6">
-      <div className="mb-5 border-b border-charcoal-100 pb-3">
+    <figure className="my-7 sm:my-10 bg-white border border-charcoal-200 p-4 sm:p-6">
+      <div className="mb-4 sm:mb-5 border-b border-charcoal-100 pb-3">
         <span className="text-[11px] font-sans font-semibold uppercase tracking-widest text-burgundy-500 block mb-1">
           Data Visualisation
         </span>
-        <h4 className="font-serif text-lg font-semibold text-charcoal-700 leading-snug">{title}</h4>
+        <h4 className="font-serif text-base sm:text-lg font-semibold text-charcoal-700 leading-snug">{title}</h4>
       </div>
 
       {type === 'line' ? (
-        <div className="w-full overflow-x-auto">
-          <svg viewBox="0 0 560 220" className="w-full h-56 font-sans" role="img" aria-label={title}>
+        <div className="w-full overflow-x-auto pb-1">
+          <svg
+            viewBox="0 0 560 220"
+            className="w-full min-w-[440px] sm:min-w-0 h-52 sm:h-56 font-sans"
+            role="img"
+            aria-label={title}
+          >
             {[0, 0.25, 0.5, 0.75, 1].map((tick) => {
               const y = 180 - tick * 145;
               const val = Math.round(niceMax * tick);

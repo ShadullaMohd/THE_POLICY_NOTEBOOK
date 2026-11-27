@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma';
 import { getAuthUserFromRequest, hasCmsRole } from '@/lib/auth';
 import { generateSlug, sanitizePlainText } from '@/lib/helpers';
 import { recordAuditLog } from '@/lib/audit';
+import { invalidateContentCache } from '@/lib/cache';
 
 export const dynamic = 'force-dynamic';
 
@@ -94,6 +95,7 @@ export async function PUT(
       details: { name: updated.name },
     });
 
+    invalidateContentCache(['/search', `/category/${updated.slug}`]);
     return NextResponse.json({ success: true, data: updated });
   } catch (err) {
     console.error('Update category error:', err);
@@ -137,6 +139,7 @@ export async function DELETE(
       entityId: id,
     });
 
+    invalidateContentCache(['/search']);
     return NextResponse.json({ success: true, data: null, message: 'Category deleted.' });
   } catch (err) {
     console.error('Delete category error:', err);

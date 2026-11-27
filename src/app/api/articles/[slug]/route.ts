@@ -13,6 +13,7 @@ import {
   sanitizePlainText,
 } from '@/lib/helpers';
 import { recordAuditLog } from '@/lib/audit';
+import { invalidateContentCache } from '@/lib/cache';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,6 +49,7 @@ const articleUpdateSchema = z.object({
   isTrending: z.boolean().optional(),
   publishedAt: z.string().optional().nullable(),
   scheduledAt: z.string().optional().nullable(),
+  researchTopicId: z.string().uuid().optional().nullable(),
 });
 
 async function ensureUniqueSlug(baseTitleOrSlug: string, excludeId: string): Promise<string> {
@@ -282,6 +284,10 @@ export async function PUT(
           publishedAt,
           scheduledAt,
           lastEditedAt: new Date(),
+          researchTopicId:
+            body.researchTopicId !== undefined
+              ? body.researchTopicId || null
+              : existing.researchTopicId,
         },
         include: {
           author: true,
@@ -300,6 +306,11 @@ export async function PUT(
       details: { title: updated.title, status: updated.status },
     });
 
+    invalidateContentCache([
+      '/search',
+      `/article/${updated.slug}`,
+      `/category/${updated.category.slug}`,
+    ]);
     return NextResponse.json({ success: true, data: updated });
   } catch (err) {
     console.error('Update article error:', err);
@@ -340,6 +351,7 @@ export async function DELETE(
         entityId: id,
         details: { title: existing.title, permanent: true },
       });
+      invalidateContentCache(['/search', `/article/${existing.slug}`]);
       return NextResponse.json({
         success: true,
         data: null,
@@ -360,6 +372,7 @@ export async function DELETE(
       details: { title: existing.title },
     });
 
+    invalidateContentCache(['/search', `/article/${existing.slug}`]);
     return NextResponse.json({ success: true, data: archived, message: 'Article archived.' });
   } catch (err) {
     console.error('Delete article error:', err);

@@ -5,16 +5,16 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Search, X } from 'lucide-react';
 import { apiGet } from '@/lib/api';
 import { ArticleGrid } from '@/components/home/ArticleGrid';
-import type { ArticleSummary, Category, PaginatedResponse, Tag } from '@/types';
-
-const FORMAT_OPTIONS = ['', 'NEWS', 'ANALYSIS', 'EXPLAINER', 'RESEARCH', 'OPINION'] as const;
+import type { ArticleFormat, ArticleSummary, Category, PaginatedResponse, Tag } from '@/types';
 
 export function SearchPageClient({
   categories,
   tags,
+  availableFormats,
 }: {
   categories: Category[];
   tags: Tag[];
+  availableFormats: ArticleFormat[];
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -104,107 +104,116 @@ export function SearchPageClient({
   };
 
   return (
-    <div className="max-w-wide mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="max-w-3xl mb-10">
+    <div className="max-w-wide mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <div className="max-w-3xl mb-8 sm:mb-10">
         <p className="text-xs font-bold uppercase tracking-widest text-burgundy-500 mb-2">
           Editorial Archive
         </p>
-        <h1 className="font-serif text-3xl sm:text-4xl font-bold text-charcoal-700 mb-4">
+        <h1 className="font-serif text-2xl sm:text-4xl font-bold text-charcoal-700 mb-4">
           Search Dispatches &amp; Research
         </h1>
 
-        <form onSubmit={handleSubmit} className="flex gap-2">
+        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-charcoal-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={queryInput}
               onChange={(e) => setQueryInput(e.target.value)}
-              placeholder="Search titles, authors, topics, or policy areas..."
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-charcoal-200 text-sm focus:outline-none focus:border-navy-500"
+              placeholder="Search titles, authors, topics..."
+              className="w-full pl-10 pr-4 py-2.5 bg-white border border-charcoal-200 text-base sm:text-sm focus:outline-none focus:border-navy-500"
             />
           </div>
-          <button type="submit" className="btn-primary px-6">
+          <button type="submit" className="btn-primary px-6 py-2.5">
             Search
           </button>
         </form>
       </div>
 
-      <div className="bg-white border border-charcoal-200 p-4 mb-8 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-        <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-charcoal-400 mb-1">
-            Category
-          </label>
-          <select
-            value={selectedCategory}
-            onChange={(e) => {
-              setSelectedCategory(e.target.value);
-              pushFilters({ category: e.target.value, page: 1 });
-            }}
-            className="w-full px-3 py-2 border border-charcoal-200 text-sm bg-white"
-          >
-            <option value="">All Categories</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.slug}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-charcoal-400 mb-1">
-            Topic Tag
-          </label>
-          <select
-            value={selectedTag}
-            onChange={(e) => {
-              setSelectedTag(e.target.value);
-              pushFilters({ tag: e.target.value, page: 1 });
-            }}
-            className="w-full px-3 py-2 border border-charcoal-200 text-sm bg-white"
-          >
-            <option value="">All Topics</option>
-            {tags.map((t) => (
-              <option key={t.id} value={t.slug}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-charcoal-400 mb-1">
-            Format
-          </label>
-          <select
-            value={selectedFormat}
-            onChange={(e) => {
-              setSelectedFormat(e.target.value);
-              pushFilters({ format: e.target.value, page: 1 });
-            }}
-            className="w-full px-3 py-2 border border-charcoal-200 text-sm bg-white"
-          >
-            {FORMAT_OPTIONS.map((f) => (
-              <option key={f || 'all'} value={f}>
-                {f ? f : 'All Formats'}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="flex items-center justify-between sm:justify-end gap-2">
-          {(initialQ || initialCat || initialTag || initialFormat) && (
-            <button
-              type="button"
-              onClick={handleClear}
-              className="inline-flex items-center gap-1 text-xs font-medium text-burgundy-500 hover:underline px-2 py-2"
-            >
-              <X className="w-3.5 h-3.5" /> Clear Filters
-            </button>
+      {(categories.length > 0 || tags.length > 0 || availableFormats.length > 0) && (
+        <div className="bg-white border border-charcoal-200 p-4 mb-8 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+          {categories.length > 0 && (
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-charcoal-400 mb-1">
+                Category
+              </label>
+              <select
+                value={selectedCategory}
+                onChange={(e) => {
+                  setSelectedCategory(e.target.value);
+                  pushFilters({ category: e.target.value, page: 1 });
+                }}
+                className="w-full px-3 py-2 border border-charcoal-200 text-sm bg-white"
+              >
+                <option value="">All Categories</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.slug}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
           )}
+
+          {tags.length > 0 && (
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-charcoal-400 mb-1">
+                Topic Tag
+              </label>
+              <select
+                value={selectedTag}
+                onChange={(e) => {
+                  setSelectedTag(e.target.value);
+                  pushFilters({ tag: e.target.value, page: 1 });
+                }}
+                className="w-full px-3 py-2 border border-charcoal-200 text-sm bg-white"
+              >
+                <option value="">All Topics</option>
+                {tags.map((t) => (
+                  <option key={t.id} value={t.slug}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {availableFormats.length > 0 && (
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-charcoal-400 mb-1">
+                Format
+              </label>
+              <select
+                value={selectedFormat}
+                onChange={(e) => {
+                  setSelectedFormat(e.target.value);
+                  pushFilters({ format: e.target.value, page: 1 });
+                }}
+                className="w-full px-3 py-2 border border-charcoal-200 text-sm bg-white"
+              >
+                <option value="">All Formats</option>
+                {availableFormats.map((f) => (
+                  <option key={f} value={f}>
+                    {f}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between sm:justify-end gap-2">
+            {(initialQ || initialCat || initialTag || initialFormat) && (
+              <button
+                type="button"
+                onClick={handleClear}
+                className="inline-flex items-center gap-1 text-xs font-medium text-burgundy-500 hover:underline px-2 py-2"
+              >
+                <X className="w-3.5 h-3.5" /> Clear Filters
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

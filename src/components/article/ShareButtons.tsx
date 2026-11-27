@@ -37,7 +37,7 @@ export function ShareButtons({ title, url }: { title: string; url?: string }) {
       <button
         type="button"
         onClick={handleCopy}
-        className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-charcoal-200 bg-white text-xs text-charcoal-600 hover:border-navy-500 hover:text-navy-500 transition-colors"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] border border-charcoal-200 bg-white text-xs text-charcoal-600 hover:border-navy-500 hover:text-navy-500 transition-colors"
         title="Copy article link"
       >
         {copied ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Link2 className="w-3.5 h-3.5" />}
@@ -48,7 +48,7 @@ export function ShareButtons({ title, url }: { title: string; url?: string }) {
         href={`https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="px-2.5 py-1 border border-charcoal-200 bg-white text-xs text-charcoal-600 hover:border-navy-500 hover:text-navy-500 transition-colors"
+        className="inline-flex items-center px-3 py-1.5 min-h-[36px] border border-charcoal-200 bg-white text-xs text-charcoal-600 hover:border-navy-500 hover:text-navy-500 transition-colors"
       >
         X / Twitter
       </a>
@@ -57,7 +57,7 @@ export function ShareButtons({ title, url }: { title: string; url?: string }) {
         href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="px-2.5 py-1 border border-charcoal-200 bg-white text-xs text-charcoal-600 hover:border-navy-500 hover:text-navy-500 transition-colors"
+        className="inline-flex items-center px-3 py-1.5 min-h-[36px] border border-charcoal-200 bg-white text-xs text-charcoal-600 hover:border-navy-500 hover:text-navy-500 transition-colors"
       >
         LinkedIn
       </a>
@@ -66,14 +66,14 @@ export function ShareButtons({ title, url }: { title: string; url?: string }) {
         href={`https://api.whatsapp.com/send?text=${encodedTitle}%20${encodedUrl}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="px-2.5 py-1 border border-charcoal-200 bg-white text-xs text-charcoal-600 hover:border-navy-500 hover:text-navy-500 transition-colors"
+        className="inline-flex items-center px-3 py-1.5 min-h-[36px] border border-charcoal-200 bg-white text-xs text-charcoal-600 hover:border-navy-500 hover:text-navy-500 transition-colors"
       >
         WhatsApp
       </a>
 
       <a
         href={`mailto:?subject=${encodedTitle}&body=${encodedUrl}`}
-        className="inline-flex items-center gap-1 px-2.5 py-1 border border-charcoal-200 bg-white text-xs text-charcoal-600 hover:border-navy-500 hover:text-navy-500 transition-colors"
+        className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[36px] border border-charcoal-200 bg-white text-xs text-charcoal-600 hover:border-navy-500 hover:text-navy-500 transition-colors"
       >
         <Mail className="w-3.5 h-3.5" />
         <span>Email</span>

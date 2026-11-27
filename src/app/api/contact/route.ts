@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
       details: { name, email, type, subject, message },
     });
 
-    const editorialEmail = process.env.ADMIN_EMAIL || 'editorial@thepolicynotebook.in';
+    const editorialEmail = process.env.ADMIN_EMAIL || 'itskoushik007@gmail.com';
     sendEmail({
       to: editorialEmail,
       subject: `[The Policy Notebook — ${type.toUpperCase()}] ${subject}`,

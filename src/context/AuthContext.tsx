@@ -2,11 +2,14 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { apiGet, apiPost, getStoredToken, setStoredToken } from '@/lib/api';
-import type { AppFeatures, AuthState, User } from '@/types';
+import type { AppFeatures, ArticleFormat, AuthState, Category, User } from '@/types';
 
 interface AuthContextValue extends AuthState {
   features: AppFeatures;
   featuresLoaded: boolean;
+  navCategories: Category[];
+  publishedFormats: ArticleFormat[];
+  refreshNavCategories: () => Promise<void>;
   login: (email: string, password: string) => Promise<User>;
   registerReader: (payload: { name: string; email: string; password: string }) => Promise<User>;
   setupAdmin: (payload: {
@@ -30,9 +33,13 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({
   children,
   initialFeatures,
+  initialNavCategories,
+  initialPublishedFormats,
 }: {
   children: React.ReactNode;
   initialFeatures?: AppFeatures;
+  initialNavCategories?: Category[];
+  initialPublishedFormats?: ArticleFormat[];
 }) {
   const [state, setState] = useState<AuthState>({
     user: null,
@@ -42,6 +49,19 @@ export function AuthProvider({
   });
   const [features, setFeatures] = useState<AppFeatures>(initialFeatures || DEFAULT_FEATURES);
   const [featuresLoaded, setFeaturesLoaded] = useState(Boolean(initialFeatures));
+  const [navCategories, setNavCategories] = useState<Category[]>(initialNavCategories || []);
+  const [publishedFormats, setPublishedFormats] = useState<ArticleFormat[]>(
+    initialPublishedFormats || []
+  );
+
+  const refreshNavCategories = useCallback(async () => {
+    try {
+      const cats = await apiGet<Category[]>('/api/categories?onlyPublished=true');
+      setNavCategories(cats);
+    } catch {
+      // keep existing nav categories on transient error
+    }
+  }, []);
 
   const loadFeatures = useCallback(async () => {
     try {
@@ -57,7 +77,6 @@ export function AuthProvider({
   const checkAuth = useCallback(async () => {
     const token = getStoredToken();
     try {
-      // /api/auth/me works via HttpOnly cookie OR Bearer token
       const user = await apiGet<User>('/api/auth/me');
       setState({
         user,
@@ -73,8 +92,9 @@ export function AuthProvider({
 
   useEffect(() => {
     if (!initialFeatures) loadFeatures();
+    if (!initialNavCategories) refreshNavCategories();
     checkAuth();
-  }, [initialFeatures, loadFeatures, checkAuth]);
+  }, [initialFeatures, initialNavCategories, loadFeatures, refreshNavCategories, checkAuth]);
 
   const login = async (email: string, password: string): Promise<User> => {
     const res = await apiPost<{ token: string; user: User }>('/api/auth/login', { email, password });
@@ -122,6 +142,9 @@ export function AuthProvider({
         ...state,
         features,
         featuresLoaded,
+        navCategories,
+        publishedFormats,
+        refreshNavCategories,
         login,
         registerReader,
         setupAdmin,

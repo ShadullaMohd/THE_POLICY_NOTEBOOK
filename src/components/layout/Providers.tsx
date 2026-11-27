@@ -1,19 +1,31 @@
 'use client';
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from '@/context/AuthContext';
-import type { AppFeatures } from '@/types';
+import { NavigationProgress } from '@/components/ui/NavigationProgress';
+import type { AppFeatures, ArticleFormat, Category } from '@/types';
 
 export function Providers({
   children,
   initialFeatures,
+  initialNavCategories,
+  initialPublishedFormats,
 }: {
   children: React.ReactNode;
   initialFeatures?: AppFeatures;
+  initialNavCategories?: Category[];
+  initialPublishedFormats?: ArticleFormat[];
 }) {
   return (
-    <AuthProvider initialFeatures={initialFeatures}>
+    <AuthProvider
+      initialFeatures={initialFeatures}
+      initialNavCategories={initialNavCategories}
+      initialPublishedFormats={initialPublishedFormats}
+    >
+      <Suspense fallback={null}>
+        <NavigationProgress />
+      </Suspense>
       {children}
       <Toaster
         position="bottom-right"

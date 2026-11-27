@@ -4,7 +4,8 @@ import { z } from 'zod';
 import prisma from '@/lib/prisma';
 import { getAuthUserFromRequest, hasCmsRole, isCmsStaffUser } from '@/lib/auth';
 import { publishDueScheduledArticles } from '@/lib/scheduler';
-import { summarySelect } from '@/lib/queries';
+import { queryPublishedArticles, summarySelect } from '@/lib/queries';
+import { invalidateContentCache } from '@/lib/cache';
 import {
   calculateReadingTime,
   calculateWordCount,
@@ -49,6 +50,7 @@ const articleCreateSchema = z.object({
   isTrending: z.boolean().optional().default(false),
   publishedAt: z.string().optional().nullable(),
   scheduledAt: z.string().optional().nullable(),
+  researchTopicId: z.string().uuid().optional().nullable(),
 });
 
 async function ensureUniqueSlug(baseTitleOrSlug: string, excludeId?: string): Promise<string> {
@@ -69,9 +71,6 @@ async function ensureUniqueSlug(baseTitleOrSlug: string, excludeId?: string): Pr
 
 export async function GET(req: NextRequest) {
   try {
-    await publishDueScheduledArticles();
-
-    const user = await getAuthUserFromRequest(req);
     const sp = req.nextUrl.searchParams;
 
     const category = sp.get('category') || undefined;
@@ -82,10 +81,32 @@ export async function GET(req: NextRequest) {
     const featured = sp.get('featured') || undefined;
     const trending = sp.get('trending') || undefined;
     const status = sp.get('status') || undefined;
-    const sort = sp.get('sort') || 'latest';
+    const sortParam = sp.get('sort') || 'latest';
+    const sort: 'latest' | 'trending' | 'oldest' =
+      sortParam === 'trending' || sortParam === 'oldest' ? sortParam : 'latest';
     const includeAll = sp.get('includeAll') || undefined;
     const pageNum = Math.max(1, parseInt(sp.get('page') || '1', 10) || 1);
     const limitNum = Math.min(50, Math.max(1, parseInt(sp.get('pageSize') || '12', 10) || 12));
+
+    // Fast cached path for public queries
+    if (includeAll !== 'true' && !status) {
+      const data = await queryPublishedArticles({
+        category,
+        tag,
+        author,
+        format,
+        search,
+        featured: featured === 'true',
+        trending: trending === 'true',
+        sort,
+        page: pageNum,
+        pageSize: limitNum,
+      });
+      return NextResponse.json({ success: true, data });
+    }
+
+    await publishDueScheduledArticles();
+    const user = await getAuthUserFromRequest(req);
     const skip = (pageNum - 1) * limitNum;
 
     const where: Prisma.ArticleWhereInput = {};
@@ -273,6 +294,7 @@ export async function POST(req: NextRequest) {
         publishedAt,
         scheduledAt,
         lastEditedAt: now,
+        researchTopicId: body.researchTopicId || null,
         tags: body.tagIds?.length
           ? { create: body.tagIds.map((tagId) => ({ tagId })) }
           : undefined,
@@ -304,6 +326,11 @@ export async function POST(req: NextRequest) {
       details: { title: article.title, status: article.status, format: article.format },
     });
 
+    invalidateContentCache([
+      '/search',
+      `/article/${article.slug}`,
+      `/category/${article.category.slug}`,
+    ]);
     return NextResponse.json({ success: true, data: article }, { status: 201 });
   } catch (err) {
     console.error('Create article error:', err);

@@ -12,25 +12,25 @@ export const metadata: Metadata = {
 export default function EditorialStandardsPage() {
   return (
     <Layout>
-      <section className="bg-white border-b border-charcoal-200 py-14">
+      <section className="bg-white border-b border-charcoal-200 py-10 sm:py-14">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="w-12 h-1 bg-navy-500 mb-5" />
+          <div className="w-12 h-1 bg-navy-500 mb-4 sm:mb-5" />
           <p className="text-xs font-bold uppercase tracking-widest text-burgundy-500 mb-2">
             Newsroom Charter
           </p>
-          <h1 className="font-serif text-4xl font-bold text-charcoal-700 mb-4">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-charcoal-700 mb-3 sm:mb-4">
             Editorial Standards &amp; Corrections Policy
           </h1>
-          <p className="text-base text-charcoal-500 leading-relaxed">
+          <p className="text-sm sm:text-base text-charcoal-500 leading-relaxed">
             Public trust depends on transparent sourcing, factual accuracy, and visible separation
             between news reporting, empirical research, and signed opinion.
           </p>
         </div>
       </section>
 
-      <section className="py-12">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="bg-white border border-charcoal-200 p-8">
+      <section className="py-8 sm:py-12">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
+          <div className="bg-white border border-charcoal-200 p-5 sm:p-8">
             <div className="flex items-center gap-2.5 text-navy-500 font-bold text-xs uppercase tracking-widest mb-3">
               <ShieldCheck className="w-4 h-4" />
               <span>Primary Documentation</span>

@@ -2,7 +2,10 @@ import type { Metadata } from 'next';
 import { Playfair_Display, Inter, JetBrains_Mono } from 'next/font/google';
 import { Providers } from '@/components/layout/Providers';
 import { getAppFeatures } from '@/lib/features';
+import { queryPublishedCategories, queryPublishedFormats } from '@/lib/queries';
 import './globals.css';
+
+export const revalidate = 60;
 
 const playfair = Playfair_Display({
   subsets: ['latin'],
@@ -40,8 +43,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const initialFeatures = getAppFeatures();
+  const [initialNavCategories, initialPublishedFormats] = await Promise.all([
+    queryPublishedCategories().catch(() => []),
+    queryPublishedFormats().catch(() => []),
+  ]);
 
   return (
     <html
@@ -53,7 +60,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         suppressHydrationWarning
         className="bg-cream-50 text-charcoal-500 antialiased font-sans"
       >
-        <Providers initialFeatures={initialFeatures}>{children}</Providers>
+        <Providers
+          initialFeatures={initialFeatures}
+          initialNavCategories={initialNavCategories}
+          initialPublishedFormats={initialPublishedFormats}
+        >
+          {children}
+        </Providers>
       </body>
     </html>
   );

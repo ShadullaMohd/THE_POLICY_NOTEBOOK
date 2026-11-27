@@ -79,42 +79,49 @@ export function TableOfContents({ headings }: { headings: TocHeading[] }) {
         </div>
       </aside>
 
-      <div className="lg:hidden fixed bottom-5 right-5 z-30">
+      <div className="lg:hidden fixed bottom-5 right-4 z-30">
         {mobileOpen && (
-          <div className="mb-3 w-72 max-w-[85vw] bg-white border border-charcoal-200 shadow-xl p-4 max-h-80 overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-charcoal-100 pb-2 mb-3">
-              <span className="text-xs font-bold uppercase tracking-widest text-navy-500">
-                Contents
-              </span>
-              <button
-                type="button"
-                onClick={() => setMobileOpen(false)}
-                className="text-charcoal-400 hover:text-charcoal-700"
-                aria-label="Close contents"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <nav className="space-y-2">
-              {headings.map((h) => (
+          <>
+            <div
+              className="fixed inset-0 bg-charcoal-900/20 -z-10"
+              onClick={() => setMobileOpen(false)}
+              aria-hidden="true"
+            />
+            <div className="mb-3 w-72 max-w-[85vw] bg-white border border-charcoal-200 shadow-xl p-4 max-h-80 overflow-y-auto">
+              <div className="flex items-center justify-between border-b border-charcoal-100 pb-2 mb-3">
+                <span className="text-xs font-bold uppercase tracking-widest text-navy-500">
+                  In This Article
+                </span>
                 <button
-                  key={h.id}
                   type="button"
-                  onClick={() => scrollToHeading(h.id)}
-                  className={`block text-left text-xs w-full py-1 ${
-                    h.level === 3 ? 'pl-3' : ''
-                  } ${activeId === h.id ? 'text-navy-500 font-semibold' : 'text-charcoal-600'}`}
+                  onClick={() => setMobileOpen(false)}
+                  className="p-1.5 -mr-1 text-charcoal-400 hover:text-charcoal-700"
+                  aria-label="Close contents"
                 >
-                  {h.text}
+                  <X className="w-4 h-4" />
                 </button>
-              ))}
-            </nav>
-          </div>
+              </div>
+              <nav className="space-y-1">
+                {headings.map((h) => (
+                  <button
+                    key={h.id}
+                    type="button"
+                    onClick={() => scrollToHeading(h.id)}
+                    className={`block text-left text-sm w-full py-2 px-1 rounded-sm ${
+                      h.level === 3 ? 'pl-4' : ''
+                    } ${activeId === h.id ? 'text-navy-500 font-semibold bg-navy-50/60' : 'text-charcoal-600'}`}
+                  >
+                    {h.text}
+                  </button>
+                ))}
+              </nav>
+            </div>
+          </>
         )}
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-navy-500 text-white text-xs font-semibold uppercase tracking-wider shadow-lg hover:bg-navy-600"
+          className="inline-flex items-center gap-2 px-4 py-3 bg-navy-500 text-white text-xs font-semibold uppercase tracking-wider shadow-lg hover:bg-navy-600 rounded-sm"
           aria-label="Toggle table of contents"
         >
           <List className="w-4 h-4" />

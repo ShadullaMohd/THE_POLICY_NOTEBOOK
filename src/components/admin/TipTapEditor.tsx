@@ -54,9 +54,16 @@ const DataChartNode = Node.create({
 interface TipTapEditorProps {
   value: string;
   onChange: (html: string) => void;
+  placeholder?: string;
+  minHeightClass?: string;
 }
 
-export function TipTapEditor({ value, onChange }: TipTapEditorProps) {
+export function TipTapEditor({
+  value,
+  onChange,
+  placeholder = 'Begin writing your article, research brief, or policy analysis...',
+  minHeightClass = 'min-h-[420px]',
+}: TipTapEditorProps) {
   const [linkModalOpen, setLinkModalOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState('');
 
@@ -93,7 +100,7 @@ export function TipTapEditor({ value, onChange }: TipTapEditorProps) {
       TableHeader,
       TableCell,
       Placeholder.configure({
-        placeholder: 'Begin writing your article, research brief, or policy analysis...',
+        placeholder,
       }),
       DataChartNode,
     ],
@@ -101,7 +108,7 @@ export function TipTapEditor({ value, onChange }: TipTapEditorProps) {
     editorProps: {
       attributes: {
         class:
-          'article-content p-5 sm:p-7 min-h-[420px] focus:outline-none max-w-none bg-white',
+          `article-content p-5 sm:p-7 ${minHeightClass} focus:outline-none max-w-none bg-white`,
       },
     },
     onUpdate: ({ editor: ed }) => {

@@ -21,24 +21,27 @@ export function LeadStory({
           <div className={trendingArticles.length > 0 ? 'lg:col-span-8' : 'lg:col-span-12'}>
             <Link
               href={`/article/${article.slug}`}
-              className="group relative block overflow-hidden bg-charcoal-800 aspect-[16/10] sm:aspect-[16/9] min-h-[340px]"
+              className="group relative block overflow-hidden bg-charcoal-900 sm:bg-charcoal-800 sm:aspect-[16/9] sm:min-h-[340px]"
             >
-              <EditorialImage
-                src={article.featuredImage}
-                alt={article.title}
-                className="w-full h-full object-cover opacity-85 group-hover:scale-[1.015] transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-charcoal-900/95 via-charcoal-900/55 to-transparent" />
+              <div className="aspect-[16/10] sm:aspect-auto sm:h-full w-full overflow-hidden">
+                <EditorialImage
+                  src={article.featuredImage}
+                  alt={article.title}
+                  priority
+                  className="w-full h-full object-cover sm:opacity-85 group-hover:scale-[1.015] transition-transform duration-500"
+                />
+              </div>
+              <div className="hidden sm:block sm:absolute sm:inset-0 sm:bg-gradient-to-t sm:from-charcoal-900/95 sm:via-charcoal-900/55 sm:to-transparent" />
 
-              <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 lg:p-10 text-white">
-                <div className="flex flex-wrap items-center gap-2.5 mb-3">
+              <div className="p-5 sm:p-8 lg:p-10 sm:absolute sm:inset-x-0 sm:bottom-0 text-white bg-charcoal-900 sm:bg-transparent">
+                <div className="flex flex-wrap items-center gap-2.5 mb-2.5 sm:mb-3">
                   <FormatBadge format={article.format} />
                   <span className="text-xs font-semibold uppercase tracking-widest text-cream-200 border-l border-white/30 pl-2.5">
                     {article.category.name}
                   </span>
                 </div>
 
-                <h1 className="font-serif text-2xl sm:text-4xl lg:text-[2.75rem] font-bold leading-[1.14] tracking-tight text-white group-hover:text-cream-200 transition-colors mb-3">
+                <h1 className="font-serif text-2xl sm:text-4xl lg:text-[2.75rem] font-bold leading-[1.18] sm:leading-[1.14] tracking-tight text-white group-hover:text-cream-200 transition-colors mb-2.5 sm:mb-3">
                   {article.title}
                 </h1>
 
@@ -48,7 +51,7 @@ export function LeadStory({
                   </p>
                 )}
 
-                <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-charcoal-200">
+                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs sm:text-sm text-charcoal-200">
                   {article.author.avatarUrl && (
                     <img
                       src={article.author.avatarUrl}
@@ -77,7 +80,7 @@ export function LeadStory({
           </div>
 
           {trendingArticles.length > 0 && (
-            <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-charcoal-200 pt-6 lg:pt-0 lg:pl-8 flex flex-col justify-between">
+            <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-charcoal-200 pt-6 lg:pt-0 lg:pl-8 flex flex-col justify-start">
               <div>
                 <div className="flex items-center gap-2 border-b border-charcoal-200 pb-3 mb-4">
                   <TrendingUp className="w-4 h-4 text-burgundy-500" />
@@ -87,13 +90,13 @@ export function LeadStory({
                 </div>
                 <div className="divide-y divide-charcoal-100">
                   {trendingArticles.slice(0, 4).map((item, idx) => (
-                    <article key={item.id} className="py-3.5 first:pt-0 group">
+                    <article key={item.id} className="py-4 sm:py-3.5 first:pt-0 last:pb-0 group">
                       <div className="flex gap-3.5">
                         <span className="font-serif text-2xl font-bold text-charcoal-200 group-hover:text-burgundy-500 transition-colors leading-none">
                           0{idx + 1}
                         </span>
                         <div className="min-w-0">
-                          <div className="flex items-center gap-2 mb-1">
+                          <div className="flex flex-wrap items-center gap-2 mb-1">
                             <span className="text-[10px] font-semibold uppercase tracking-widest text-burgundy-500">
                               {item.category.name}
                             </span>
@@ -116,16 +119,6 @@ export function LeadStory({
                     </article>
                   ))}
                 </div>
-              </div>
-
-              <div className="mt-6 pt-4 border-t border-charcoal-100 bg-cream-100 p-4 border border-charcoal-100">
-                <p className="text-[11px] font-semibold uppercase tracking-widest text-navy-500 mb-1">
-                  Editorial Note
-                </p>
-                <p className="text-xs text-charcoal-500 leading-relaxed">
-                  Articles shown here are realistic policy demonstration pieces showcasing The
-                  Policy Notebook’s editorial architecture.
-                </p>
               </div>
             </aside>
           )}

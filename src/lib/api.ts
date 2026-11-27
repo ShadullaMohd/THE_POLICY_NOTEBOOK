@@ -1,6 +1,15 @@
 import type { ApiResponse } from '@/types';
 
 const TOKEN_KEY = 'policynotebook_access_token';
+const DEFAULT_GET_CACHE_TTL_MS = 25_000;
+
+interface CacheEntry {
+  data: unknown;
+  timestamp: number;
+}
+
+const getCache = new Map<string, CacheEntry>();
+const inflightGets = new Map<string, Promise<unknown>>();
 
 export function getStoredToken(): string | null {
   if (typeof window === 'undefined') return null;
@@ -13,6 +22,7 @@ export function getStoredToken(): string | null {
 
 export function setStoredToken(token: string | null): void {
   if (typeof window === 'undefined') return;
+  invalidateClientCache();
   try {
     if (token) {
       localStorage.setItem(TOKEN_KEY, token);
@@ -21,6 +31,36 @@ export function setStoredToken(token: string | null): void {
     }
   } catch {
     // ignore
+  }
+}
+
+function isCacheableGet(url: string): boolean {
+  return !url.includes('/api/auth/');
+}
+
+export function peekApiCache<T>(
+  url: string,
+  maxAgeMs = DEFAULT_GET_CACHE_TTL_MS
+): T | null {
+  if (typeof window === 'undefined' || !isCacheableGet(url)) return null;
+  const hit = getCache.get(url);
+  if (!hit) return null;
+  if (Date.now() - hit.timestamp > maxAgeMs) {
+    getCache.delete(url);
+    return null;
+  }
+  return hit.data as T;
+}
+
+export function invalidateClientCache(urlPrefix?: string): void {
+  if (!urlPrefix) {
+    getCache.clear();
+    return;
+  }
+  for (const key of getCache.keys()) {
+    if (key.startsWith(urlPrefix)) {
+      getCache.delete(key);
+    }
   }
 }
 
@@ -91,26 +131,63 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
   return json.data;
 }
 
-export function apiGet<T>(url: string): Promise<T> {
-  return request<T>(url, { method: 'GET' });
+export function apiGet<T>(
+  url: string,
+  options?: { fresh?: boolean; cacheTtlMs?: number }
+): Promise<T> {
+  const ttl = options?.cacheTtlMs ?? DEFAULT_GET_CACHE_TTL_MS;
+  const cacheable = typeof window !== 'undefined' && !options?.fresh && isCacheableGet(url);
+
+  if (cacheable) {
+    const cached = peekApiCache<T>(url, ttl);
+    if (cached !== null) {
+      return Promise.resolve(cached);
+    }
+    const existing = inflightGets.get(url);
+    if (existing) {
+      return existing as Promise<T>;
+    }
+  }
+
+  const promise = request<T>(url, { method: 'GET' })
+    .then((data) => {
+      if (cacheable) {
+        getCache.set(url, { data, timestamp: Date.now() });
+      }
+      return data;
+    })
+    .finally(() => {
+      inflightGets.delete(url);
+    });
+
+  if (cacheable) {
+    inflightGets.set(url, promise);
+  }
+  return promise;
 }
 
-export function apiPost<T>(url: string, data?: unknown): Promise<T> {
-  return request<T>(url, {
+export async function apiPost<T>(url: string, data?: unknown): Promise<T> {
+  const res = await request<T>(url, {
     method: 'POST',
     body: data instanceof FormData ? data : data !== undefined ? JSON.stringify(data) : undefined,
   });
+  invalidateClientCache();
+  return res;
 }
 
-export function apiPut<T>(url: string, data?: unknown): Promise<T> {
-  return request<T>(url, {
+export async function apiPut<T>(url: string, data?: unknown): Promise<T> {
+  const res = await request<T>(url, {
     method: 'PUT',
     body: data instanceof FormData ? data : data !== undefined ? JSON.stringify(data) : undefined,
   });
+  invalidateClientCache();
+  return res;
 }
 
-export function apiDelete<T = null>(url: string): Promise<T> {
-  return request<T>(url, { method: 'DELETE' });
+export async function apiDelete<T = null>(url: string): Promise<T> {
+  const res = await request<T>(url, { method: 'DELETE' });
+  invalidateClientCache();
+  return res;
 }
 
 export async function apiUploadImage(
@@ -118,7 +195,7 @@ export async function apiUploadImage(
   altText?: string
 ): Promise<{ url: string; id: string }> {
   const formData = new FormData();
-  formData.append('file', file);
+  formData.append('image', file);
   if (altText) formData.append('altText', altText);
   return request<{ url: string; id: string }>('/api/upload', {
     method: 'POST',

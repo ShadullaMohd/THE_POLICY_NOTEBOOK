@@ -160,6 +160,9 @@ async function run() {
   const testSubscriberEmail = `sub-${uniqueSuffix}@example.com`;
   let createdArticleId: string | null = null;
   let multiRoleArticleId: string | null = null;
+  let testCategoryId: string | null = null;
+  let testCatArticleId: string | null = null;
+  let testResearchId: string | null = null;
 
   try {
     try {
@@ -373,6 +376,152 @@ async function run() {
       });
       assert.equal(delRes.status, 200);
       createdArticleId = null;
+
+      // Empty sections & format sub-sections filtering
+      const emptyCatName = `Temp Vertical ${uniqueSuffix}`;
+      const catCreateRes = await fetch(`${baseA}/api/categories`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({ name: emptyCatName }),
+      });
+      assert.equal(catCreateRes.status, 201);
+      const emptyCat = (await catCreateRes.json()).data;
+      testCategoryId = emptyCat.id;
+
+      // Admin sees empty category; public ?onlyPublished=true & homepage SSR omit it
+      const allCatsJson = await (await fetch(`${baseA}/api/categories`)).json();
+      assert.ok(allCatsJson.data.some((c: { id: string }) => c.id === emptyCat.id));
+      const pubCatsJson = await (
+        await fetch(`${baseA}/api/categories?onlyPublished=true`)
+      ).json();
+      assert.ok(!pubCatsJson.data.some((c: { id: string }) => c.id === emptyCat.id));
+      const homeHtmlBefore = await (await fetch(`${baseA}/`)).text();
+      assert.ok(!homeHtmlBefore.includes(emptyCatName));
+
+      // Publish 1 RESEARCH article in that category -> category & only RESEARCH sub-section appear
+      const catArtRes = await fetch(`${baseA}/api/articles`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          title: `Research Brief ${uniqueSuffix}`,
+          content: '<p>Research content inside temporary vertical.</p>',
+          categoryId: emptyCat.id,
+          format: 'RESEARCH',
+          status: 'PUBLISHED',
+        }),
+      });
+      assert.equal(catArtRes.status, 201);
+      testCatArticleId = (await catArtRes.json()).data.id;
+
+      const pubCatsAfter = await (
+        await fetch(`${baseA}/api/categories?onlyPublished=true`)
+      ).json();
+      assert.ok(pubCatsAfter.data.some((c: { id: string }) => c.id === emptyCat.id));
+      const homeHtmlAfter = await (await fetch(`${baseA}/`)).text();
+      assert.ok(homeHtmlAfter.includes(emptyCatName));
+
+      const catPageHtml = await (await fetch(`${baseA}/category/${emptyCat.slug}`)).text();
+      assert.ok(catPageHtml.includes(`href="/category/${emptyCat.slug}?format=RESEARCH"`));
+      assert.ok(!catPageHtml.includes(`href="/category/${emptyCat.slug}?format=OPINION"`));
+      assert.ok(!catPageHtml.includes(`href="/category/${emptyCat.slug}?format=NEWS"`));
+
+      // Cleanup test article & empty category
+      await fetch(`${baseA}/api/articles/${testCatArticleId}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      testCatArticleId = null;
+      await fetch(`${baseA}/api/categories/${emptyCat.id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      testCategoryId = null;
+
+      // Research notebook + notes CRUD & mapping onto article
+      const resCreate = await fetch(`${baseA}/api/research`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          title: `Semiconductor Policy Research ${uniqueSuffix}`,
+          summary: 'Notes before drafting live.',
+          initialNote: {
+            title: 'Note One',
+            content: 'Initial policy statistics and overview.',
+            sourceUrl: 'rbi.org.in',
+            sourceName: 'RBI',
+          },
+        }),
+      });
+      assert.equal(resCreate.status, 201);
+      const resTopic = (await resCreate.json()).data;
+      testResearchId = resTopic.id;
+      assert.equal(resTopic.notes.length, 1);
+      assert.equal(resTopic.notes[0].sourceUrl, 'https://rbi.org.in');
+
+      const addNoteRes = await fetch(`${baseA}/api/research/${testResearchId}/notes`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          title: 'Follow-up Note',
+          content: 'Added next day after reviewing committee report.',
+        }),
+      });
+      assert.equal(addNoteRes.status, 201);
+      const addedNote = (await addNoteRes.json()).data;
+
+      const editNoteRes = await fetch(
+        `${baseA}/api/research/${testResearchId}/notes/${addedNote.id}`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${adminToken}`,
+          },
+          body: JSON.stringify({ content: 'Updated research note text.' }),
+        }
+      );
+      assert.equal(editNoteRes.status, 200);
+
+      const mappedArtRes = await fetch(`${baseA}/api/articles`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          title: `Mapped Draft ${uniqueSuffix}`,
+          content: '<p>Drafted referencing research notes.</p>',
+          categoryId: listJson.data.items[0].category.id,
+          format: 'RESEARCH',
+          status: 'DRAFT',
+          researchTopicId: testResearchId,
+        }),
+      });
+      assert.equal(mappedArtRes.status, 201);
+      const mappedArt = (await mappedArtRes.json()).data;
+      assert.equal(mappedArt.researchTopicId, testResearchId);
+
+      await fetch(`${baseA}/api/articles/${mappedArt.id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      await fetch(`${baseA}/api/research/${testResearchId}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      testResearchId = null;
     });
 
     await test('Newsletter subscribe, duplicate protection, and unsubscribe work', async () => {
@@ -503,6 +652,15 @@ async function run() {
     }
     if (multiRoleArticleId) {
       await prisma.article.deleteMany({ where: { id: multiRoleArticleId } });
+    }
+    if (testCatArticleId) {
+      await prisma.article.deleteMany({ where: { id: testCatArticleId } });
+    }
+    if (testCategoryId) {
+      await prisma.category.deleteMany({ where: { id: testCategoryId } });
+    }
+    if (testResearchId) {
+      await prisma.researchTopic.deleteMany({ where: { id: testResearchId } });
     }
     await prisma.user.deleteMany({ where: { email: testReaderEmail } });
     await prisma.newsletterSubscriber.deleteMany({ where: { email: testSubscriberEmail } });
